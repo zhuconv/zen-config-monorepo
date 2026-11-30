@@ -68,7 +68,7 @@ python3 test/run_test.py --headful  # watch it in a window
 python3 test/run_test.py --via-loader "$HOME/Library/Application Support/zen/Profiles/<profile>/chrome"
 ```
 
-The links go in through Zen's own command-line handler, as links from other apps do. The self-check runs the `--via-loader` form after each Zen update. Last passing run: Zen 1.24.3b (Firefox 160).
+The links go in through Zen's own command-line handler, as links from other apps do. After each Zen update, the [self-check](../arc-like-cmdT/README.md#self-check) runs the `--via-loader` form on its own copy of Zen.app (`--zen`). Last passing run: Zen 1.24.3b (Firefox 160).
 
 ## How it works
 

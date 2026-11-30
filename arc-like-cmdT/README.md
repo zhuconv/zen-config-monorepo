@@ -30,7 +30,7 @@ From the repository root, `./install.sh` installs this mod together with Claude 
 
 Then restart Zen: open `about:support` and click **Clear startup cache…**.
 
-`install.sh` copies the [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) loader (pinned under `vendor/`, MPL-2.0) into `Zen.app`, and copies the loader's profile part and `tab-autofill.uc.js` into your profile. It also installs a LaunchAgent. Whenever the installed Zen build changes, the LaunchAgent runs the end-to-end test through the real loader in a throwaway profile, and shows a notification only if something broke. The log is `~/Library/Logs/arc-like-cmdT.log`. Run `install.sh` again after changing the script.
+`install.sh` copies the [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) loader (pinned under `vendor/`, MPL-2.0) into `Zen.app`, and copies the loader's profile part and `tab-autofill.uc.js` into your profile. It also sets up the [self-check](#self-check). Run `install.sh` again after changing the script.
 
 With your own fx-autoconfig setup, you can instead copy `tab-autofill.uc.js` into your profile's `chrome/JS/` folder and restart Zen.
 
@@ -56,6 +56,14 @@ python3 test/run_test.py --headful  # watch it in a window
 ```
 
 Run it after a Zen update to check that the mod still works. Last passing run: Zen 1.24.2b (Firefox 160).
+
+## Self-check
+
+`install.sh` copies `tools/healthcheck.py` to `~/Library/Application Support/arc-like-cmdT/`, and a LaunchAgent starts it at login, every hour and when Zen.app changes. A start does nothing unless the installed Zen build differs from the last one checked, so while the build stays the same, the hourly start runs no test. For a new build, the self-check makes sure the loader is still in Zen.app, then runs the end-to-end test of this mod, and of each mod registered with it, through the real loader in a throwaway profile. It shows a notification only if something broke. The log is `~/Library/Logs/arc-like-cmdT.log`; `healthcheck.py --force` checks again now.
+
+The tests run on a copy of Zen.app, never on Zen.app itself: while a Zen started from Zen.app runs, even a headless one, opening Zen from the Dock only brings that one forward. The copy, `Zen Healthcheck.app`, sits in a folder per Zen build under `~/Library/Application Support/arc-like-cmdT/app.noindex/`. It has a bundle id of its own (`local.arc-like-cmdT.zen-test`) and claims no web links or files, so macOS never takes it for your Zen or offers it as a browser. It keeps Zen.app's loader, has app updates turned off, and is signed ad hoc. As an APFS clone of Zen.app it takes a few MB, though `du` counts all 0.6 GB. A later build's check removes it once no process runs from it.
+
+Another mod joins the self-check with a file in `~/Library/Application Support/arc-like-cmdT/checks.d/`: `{"name": ..., "script": ..., "test": ...}`, with its script's file name in the profile's `chrome/JS/` and the path of its `run_test.py`. That test takes `--zen <binary>`, the Zen to start (the copy's), and `--via-loader <the profile's chrome folder>`, from which it copies the loader's profile part and the mod into its throwaway profile.
 
 ## How it works
 

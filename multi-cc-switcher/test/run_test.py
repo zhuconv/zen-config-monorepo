@@ -174,11 +174,15 @@ function externalOpen(url) {
   return "openURI";
 }
 // Closes every tab but a blank one, the picker and the last-used account.
+// Zen's own empty tab stays: since Zen 1.25, closing it leaves a tab without
+// a browser in the tab strip.
 async function reset() {
   if (panelState() === "open" || panelState() === "showing") { panelEl().hidePopup(); await sleep(50); }
   const keep = gBrowser.addTrustedTab("about:blank");
   gBrowser.selectedTab = keep;
-  for (const t of [...gBrowser.tabs]) if (t !== keep && t.linkedBrowser) gBrowser.removeTab(t, { animate: false });
+  for (const t of [...gBrowser.tabs]) {
+    if (t !== keep && t.linkedBrowser && !t.hasAttribute("zen-empty-tab")) gBrowser.removeTab(t, { animate: false });
+  }
   Services.prefs.clearUserPref("uc.claude-accounts.last-alias");
   Services.prefs.clearUserPref("uc.claude-accounts.ask-for-tagged");
   await sleep(50);
@@ -187,6 +191,38 @@ async function reset() {
 async function nextTab(count, what) {
   const tab = await waitFor(() => gBrowser.tabs.length > count && gBrowser.tabs.find(t => t.selected && t.linkedBrowser && t.linkedBrowser.currentURI.spec !== "about:blank"), what);
   return { url: tab.linkedBrowser.currentURI.spec, ucid: tab.userContextId, tab };
+}
+// Whether Zen puts a link from another app in a little window of its own
+// rather than a tab: since Zen 1.25 it does, unless the person turned that off.
+function zenUsesLittleWindow(url) {
+  try {
+    const { gZenSpaceRoutingManager } = ChromeUtils.importESModule("resource:///modules/zen/spacerouting/ZenSpaceRoutingManager.sys.mjs");
+    return !!gZenSpaceRoutingManager.shouldOpenExternalUriInLittleWindow?.(Services.io.newURI(url));
+  } catch (e) {
+    return false;
+  }
+}
+const isLittle = win => win.document.documentElement.hasAttribute("zen-little-window");
+// Where Zen itself opened a link from another app: a tab of this window, or
+// a little window. close() closes what it opened.
+async function openedByZen(url, what) {
+  const { win, tab } = await waitFor(() => {
+    for (const win of Services.wm.getEnumerator("navigator:browser")) {
+      const tab = win.gBrowser?.tabs.find(t => t.linkedBrowser?.currentURI?.spec === url);
+      if (tab) return { win, tab };
+    }
+    return null;
+  }, what);
+  const opened = {
+    url: tab.linkedBrowser.currentURI.spec,
+    ucid: tab.userContextId,
+    where: win === window ? "a tab here" : isLittle(win) ? "a little window" : "another window",
+  };
+  // Not enumerable, so the result can be a check's detail.
+  Object.defineProperty(opened, "close", {
+    value: () => (win === window ? gBrowser.removeTab(tab, { animate: false }) : win.close()),
+  });
+  return opened;
 }
 // A tab already at `url` in an account's container, as if the person had it open.
 async function openAt(url, alias) {
@@ -469,14 +505,18 @@ def other_links_open_as_before(m, shot):
     r = m.run(
         r"""
         await reset();
-        const n = gBrowser.tabs.length;
-        externalOpen("https://example.com/#acct=gt");
-        const t = await nextTab(n, "example.com's tab");
+        const url = "https://example.com/#acct=gt";
+        const expected = zenUsesLittleWindow(url) ? "a little window" : "a tab here";
+        externalOpen(url);
+        const t = await openedByZen(url, "example.com's tab");
         await sleep(200);
+        const picker = panelState();
+        t.close();
         return [
+          ["opened where Zen opens links from other apps (" + expected + ")", t.where === expected, t],
           ["opened in the default container", t.ucid === 0, t],
-          ["address untouched", t.url === "https://example.com/#acct=gt", t.url],
-          ["no picker", panelState() !== "open", panelState()],
+          ["address untouched", t.url === url, t.url],
+          ["no picker", picker !== "open", picker],
         ];
         """
     )
@@ -741,16 +781,18 @@ def unload_restores_everything(m, shot):
         await reset();
         CA().destroy();
         const restored = !CA();
-        const n = gBrowser.tabs.length;
-        externalOpen(artifact + "#acct=gt");
-        const t = await nextTab(n, "the link opened as usual");
+        const link = artifact + "#acct=gt";
+        const expected = zenUsesLittleWindow(link) ? "a little window" : "a tab here";
+        externalOpen(link);
+        const t = await openedByZen(link, "the link opened as usual");
+        t.close();
         const gone = !document.getElementById("claude-accounts-panel") && !document.getElementById("claude-accounts-reopen");
         // Load it again for any later test.
         Services.scriptloader.loadSubScriptWithOptions(url, { target: window, ignoreCache: true });
         await waitFor(() => CA()?.initialized, "script init again");
         return [
           ["instance gone", restored],
-          ["links open as usual once unloaded", t.ucid === 0 && t.url === artifact + "#acct=gt", t],
+          ["links open as usual once unloaded (" + expected + ")", t.ucid === 0 && t.url === link && t.where === expected, t],
           ["panel and menu item removed", gone],
           ["loads again", !!CA()],
         ];
@@ -767,8 +809,10 @@ def link_that_opens_a_window(m, shot):
         r"""
         const [artifact, url] = arguments;
         await reset();
-        // What Zen's command-line handler does when no window is open: a new
-        // window whose first argument is the link, marked as from another app.
+        // A new window whose first argument is the link, marked as from
+        // another app: what Zen's command-line handler opens for
+        // --new-window <link>, and, before Zen 1.25, for any link when no
+        // window was open.
         const bag = Cc["@mozilla.org/hash-property-bag;1"].createInstance(Ci.nsIWritablePropertyBag2);
         bag.setPropertyAsBool("fromExternal", true);
         const win = window.openDialog(AppConstants.BROWSER_CHROME_URL, "_blank", "chrome,all,dialog=no", artifact + "#acct=gt", bag);
@@ -787,6 +831,81 @@ def link_that_opens_a_window(m, shot):
         return [
           ["the link opened in gt", !!t, err ?? tabs],
           ["its first tab was closed", !!t && leftover.length === 0, tabs],
+        ];
+        """,
+        ARTIFACT,
+        SCRIPT_URL,
+    )
+    return checks_from(r)
+
+
+@test
+def link_that_comes_while_a_window_starts(m, shot):
+    # Since Zen 1.25, a link from another app that finds no window open (one
+    # that starts Zen, say) gets a new window without it, and goes on through
+    # Zen's space router once that window has started up. The script there
+    # may not have read the account table yet: it takes the link anyway and
+    # opens it once it has. The test holds up that read to make sure.
+    r = m.run(
+        r"""
+        const [artifact, url] = arguments;
+        const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
+        let router = null;
+        try {
+          router = ChromeUtils.importESModule("resource:///modules/zen/spacerouting/ZenSpaceRoutingManager.sys.mjs").gZenSpaceRoutingManager;
+        } catch (e) {}
+        if (!router?.openExternalUrisAfterStartup) {
+          return [["nothing to check: this Zen puts such a link in the new window (link_that_opens_a_window)", true]];
+        }
+        await reset();
+        // Zen keeps a copy of each tab of a synced window, such as the new one,
+        // in the other synced windows: unloaded, so without a panel.
+        const loaded = () => gBrowser.tabs.filter(t => t.linkedPanel).length;
+        const here = loaded();
+        const selected = gBrowser.selectedTab;
+        const littleBefore = new Set([...Services.wm.getEnumerator("navigator:browser")].filter(isLittle));
+        const newLittle = () => [...Services.wm.getEnumerator("navigator:browser")].filter(w => isLittle(w) && !littleBefore.has(w));
+        // The window Zen's command-line handler opens for the link.
+        const win = BrowserWindowTracker.openWindow();
+        await new Promise(r => win.addEventListener("DOMContentLoaded", r, { once: true }));
+        // Under the loader the script starts in the new window by itself.
+        if (!win[Symbol.for("multi-cc-switcher")]) {
+          Services.scriptloader.loadSubScriptWithOptions(url, { target: win, ignoreCache: true });
+        }
+        const instance = win[Symbol.for("multi-cc-switcher")];
+        let release;
+        instance.ClaudeAccounts._refreshing = new Promise(r => (release = r));
+        let top = false, held = null;
+        try {
+          top = BrowserWindowTracker.getTopWindow() === win;
+          externalOpen(artifact + "#acct=gt");
+          // The router hands the link over once the window has started.
+          await win.delayedStartupPromise;
+          await win.gZenStartup.promiseInitialized;
+          await sleep(500);
+          held = {
+            started: instance.initialized,
+            littleWindows: newLittle().length,
+            tabs: win.gBrowser.tabs.filter(x => x.linkedBrowser?.currentURI?.spec.startsWith(artifact)).length,
+          };
+        } finally {
+          instance.ClaudeAccounts._refreshing = null;
+          release();
+        }
+        const inGt = () => win.gBrowser?.tabs.find(t => t.userContextId === ucid("gt") && t.linkedBrowser?.currentURI?.spec === artifact);
+        let t = null, err = null;
+        try { t = await waitFor(inGt, "the link in gt's container in the new window", 20000); } catch (e) { err = String(e).slice(0, 600); }
+        await sleep(300);
+        const tabs = win.gBrowser?.tabs.map(x => [x.linkedBrowser?.currentURI?.spec ?? "(no browser)", x.userContextId]) ?? [];
+        const little = newLittle();
+        little.forEach(w => w.close());
+        win.close();
+        return [
+          ["the link goes to the new window", top],
+          ["it waits while the script starts", held && !held.started && held.littleWindows === 0 && held.tabs === 0, held],
+          ["then opens in gt's container there", !!t, err ?? tabs],
+          ["no little window for it", little.length === 0, little.length],
+          ["nothing opened in the first window", loaded() === here && gBrowser.selectedTab === selected, snap()],
         ];
         """,
         ARTIFACT,

@@ -34,6 +34,13 @@ const RESPONSE_TOPICS = [
   "http-on-examine-cached-response",
   "http-on-examine-merged-response",
 ];
+// The window script's instance, on each browser window.
+const INSTANCE = Symbol.for("multi-cc-switcher");
+// Marks a function this module has hooked, in any copy of the module.
+const HOOKED = Symbol.for("multi-cc-switcher-openURI");
+// Zen's space router (Zen 1.25 and later), which links from other apps go
+// through.
+const ROUTER_URL = "resource:///modules/zen/spacerouting/ZenSpaceRoutingManager.sys.mjs";
 
 /** The uuid an artifact id stands for: claude.ai's short ids are the uuid's
  *  128 bits in base58, so /artifact/<short> and /code/artifact/<uuid> are the
@@ -173,6 +180,30 @@ function normalizeAccounts(raw) {
     accounts.push({ alias, email, org, color, container, chrome, userContextId: null });
   }
   return accounts;
+}
+
+/**
+ * Offers a link from another app to the Claude Accounts of `win`; true when it
+ * takes the link. A window whose script is still starting, as when the link
+ * started Zen (Zen 1.25 hands it over once the window is up), takes a Claude
+ * link and decides when it has started; `asUsual` then opens a link it
+ * doesn't use the way Zen would have.
+ */
+function offerLink(win, uri, asUsual) {
+  const instance = win?.[INSTANCE];
+  if (!instance || !uri) {
+    return false;
+  }
+  if (instance.initialized) {
+    return !!instance.takeExternal(uri.spec);
+  }
+  if (!instance.started || !parseLink(uri.spec)) {
+    return false;
+  }
+  instance.started
+    .then(() => instance.takeExternal(uri.spec) || asUsual())
+    .catch(e => console.error("[claude-accounts] could not open a link from another app", e));
+  return true;
 }
 
 export const ClaudeAccounts = {
@@ -451,16 +482,72 @@ export const ClaudeAccounts = {
   // --- Links from other apps --------------------------------------------------
 
   /**
-   * Every link another app opens reaches a window as
+   * Hooks the places a link from another app reaches a window, once for all
+   * windows. Each hook asks the window the link is for whether its Claude
+   * Accounts takes it (offerLink); a window without one, or after it unloads,
+   * gets the link as before.
+   */
+  hookExternalLinks() {
+    this._hookRouter();
+    this._hookOpenURI();
+  },
+
+  /**
+   * Zen 1.25 and later hand a link from another app to the space router
+   * (gZenSpaceRoutingManager), which offers it to a little window first
+   * (openExternalUriInLittleWindow) and opens it in a tab
+   * (browserDOMWindow.openURI) only when no little window takes it. A little
+   * window takes every such link by default, so the hook on openURI alone
+   * never sees them. The router makes that offer for every such link, with the
+   * regular window it picked, once that window has started up: a link the
+   * window's script takes counts as taken.
+   */
+  _hookRouter() {
+    let router = null;
+    try {
+      router = ChromeUtils.importESModule(ROUTER_URL).gZenSpaceRoutingManager ?? null;
+    } catch {}
+    if (typeof router?.openExternalUriInLittleWindow !== "function" || router.openExternalUriInLittleWindow[HOOKED]) {
+      return;
+    }
+    const original = router.openExternalUriInLittleWindow;
+    const hook = function (aURI, aWindow, aPrincipal, ...rest) {
+      try {
+        // What the router does with a link no little window takes.
+        const asUsual = () => {
+          if (!original.call(this, aURI, aWindow, aPrincipal, ...rest)) {
+            this.getWindowForExternalUri(aURI, aWindow).browserDOMWindow.openURI(
+              aURI,
+              null,
+              Ci.nsIBrowserDOMWindow.OPEN_DEFAULTWINDOW,
+              Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL,
+              aPrincipal
+            );
+          }
+        };
+        if (offerLink(aWindow, aURI, asUsual)) {
+          return true;
+        }
+      } catch (e) {
+        console.error("[claude-accounts] could not take the link; it opens as usual", e);
+      }
+      return original.call(this, aURI, aWindow, aPrincipal, ...rest);
+    };
+    hook[HOOKED] = true;
+    // On the router itself, which all modules share: its own methods call
+    // this one through `this`.
+    router.openExternalUriInLittleWindow = hook;
+  },
+
+  /**
+   * Zen before 1.25, and the router for a link no little window takes, open a
+   * link from another app as
    * browserDOMWindow.openURI(uri, null, where, OPEN_EXTERNAL, principal). The
    * window's object is an XPConnect wrapper whose methods are read-only, so
-   * the hook goes on the class: once, for every window, asking the window the
-   * call is for (`this.win`) whether its Claude Accounts takes the link. A
-   * window without one (or after it unloads) gets the link as before.
+   * the hook goes on the class and asks the window the call is for
+   * (`this.win`).
    */
-  hookOpenURI() {
-    const MARK = Symbol.for("multi-cc-switcher-openURI");
-    const INSTANCE = Symbol.for("multi-cc-switcher");
+  _hookOpenURI() {
     let proto = null;
     for (const url of ["resource:///modules/BrowserDOMWindow.sys.mjs", "moz-src:///browser/components/BrowserDOMWindow.sys.mjs"]) {
       try {
@@ -473,14 +560,15 @@ export const ClaudeAccounts = {
     if (typeof proto?.openURI !== "function") {
       throw new Error("BrowserDOMWindow.prototype.openURI not found");
     }
-    if (proto.openURI[MARK]) {
+    if (proto.openURI[HOOKED]) {
       return;
     }
     const original = proto.openURI;
     const hook = function (aURI, aOpenWindowInfo, aWhere, aFlags, ...rest) {
       try {
         if (aURI && !aOpenWindowInfo && aFlags & Ci.nsIBrowserDOMWindow.OPEN_EXTERNAL) {
-          if (this.win?.[INSTANCE]?.takeExternal?.(aURI.spec)) {
+          const asUsual = () => original.call(this, aURI, aOpenWindowInfo, aWhere, aFlags, ...rest);
+          if (offerLink(this.win, aURI, asUsual)) {
             return null;
           }
         }
@@ -489,7 +577,7 @@ export const ClaudeAccounts = {
       }
       return original.call(this, aURI, aOpenWindowInfo, aWhere, aFlags, ...rest);
     };
-    hook[MARK] = true;
+    hook[HOOKED] = true;
     proto.openURI = hook;
   },
 

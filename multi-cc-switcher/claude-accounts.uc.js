@@ -100,12 +100,16 @@
   let initialized = false;
   let queue = Promise.resolve();
   let openPanel = null; // { hide() } while the picker is open
+  // Settles once init has run, failed, or the script was unloaded first. A
+  // link that arrives before then waits for it (offerLink, in the module).
+  const { promise: started, resolve: settleStarted } = Promise.withResolvers();
 
   function destroy() {
     if (destroyed) {
       return;
     }
     destroyed = true;
+    settleStarted();
     openPanel?.hide();
     for (const cleanup of cleanups.reverse()) {
       try {
@@ -127,6 +131,7 @@
     pickForTab,
     openIn,
     ClaudeAccounts,
+    started,
     get initialized() {
       return initialized;
     },
@@ -148,9 +153,9 @@
 
   // --- Taking over links from other apps -------------------------------------
 
-  // Called for each link another app opens in this window (the hook on
-  // BrowserDOMWindow.prototype.openURI, in ClaudeAccounts.sys.mjs). True when
-  // this script takes it; anything else goes on as before.
+  // Called for each link another app opens in this window (the hooks in
+  // ClaudeAccounts.hookExternalLinks). True when this script takes it;
+  // anything else goes on as before.
   function takeExternal(spec) {
     if (destroyed || !initialized || !enabled() || !ClaudeAccounts.accounts.length) {
       return false;
@@ -650,7 +655,7 @@
       return;
     }
     step("artifact watch", () => cleanups.push(ClaudeAccounts.addListener(onArtifactResponse)));
-    step("link hook", () => ClaudeAccounts.hookOpenURI());
+    step("link hooks", () => ClaudeAccounts.hookExternalLinks());
     step("tab menu", addMenuItem);
     step("toolbar button", ensureWidget);
     initialized = true;
@@ -659,5 +664,8 @@
 
   // browserDOMWindow and the tab strip exist once the window's delayed
   // startup has run.
-  (window.delayedStartupPromise ?? Promise.resolve()).then(init).catch(e => console.error("[claude-accounts]", e));
+  (window.delayedStartupPromise ?? Promise.resolve())
+    .then(init)
+    .catch(e => console.error("[claude-accounts]", e))
+    .finally(settleStarted);
 })();

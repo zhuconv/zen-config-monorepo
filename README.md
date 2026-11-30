@@ -6,7 +6,7 @@ turns a fresh Zen into this one:
 - **[Tab Autofill](arc-like-cmdT/)**: when the URL bar completes a site
   inline, Tab accepts it, as in Arc. While you type, the URL bar shows the
   favicon of the site Enter would open.
-- **[Claude Accounts](multi-cc-switcher/)**: with several Claude accounts,
+- **[multi-cc-switcher](multi-cc-switcher/)**: with several Claude accounts,
   each claude.ai link from the terminal opens in the account it belongs to,
   each account in a container of its own; a quick picker asks when the link
   doesn't say which.
@@ -49,7 +49,7 @@ installer (see its README), not with `install.sh`.
    ./install.sh
    ```
 
-5. For Claude Accounts, write your account table to
+5. For multi-cc-switcher, write your account table to
    `~/.config/claude-accounts/accounts.json`
    ([format](multi-cc-switcher/README.md#the-account-table)). Without it,
    Claude links open as usual.

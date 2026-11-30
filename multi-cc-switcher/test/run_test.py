@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end test for claude-accounts.uc.js against the Zen you have installed.
+"""End-to-end test for multi-cc-switcher.uc.js against the Zen you have installed.
 
 Starts Zen headless with a throwaway profile (your own profile is never
 touched) and a made-up account table, drives it over Marionette, loads the
@@ -32,7 +32,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MOD = HERE.parent
-SCRIPT = MOD / "claude-accounts.uc.js"
+SCRIPT = MOD / "multi-cc-switcher.uc.js"
+# The script's module folder, beside it here and in the profile's chrome/JS.
+FOLDER = "multi-cc-switcher"
 DEFAULT_ZEN = "/Applications/Zen.app/Contents/MacOS/zen"
 
 ARTIFACT = "https://claude.ai/artifact/8zf8puxuk6P54wRxzJPFh3"
@@ -112,7 +114,7 @@ class Marionette:
 # Helpers available to every test script. They run in the browser window.
 COMMON_JS = r"""
 const CA = () => window[Symbol.for("multi-cc-switcher")];
-const MODULE = "chrome://claudeaccountstest/content/claude-accounts/ClaudeAccounts.sys.mjs";
+const MODULE = "chrome://claudeaccountstest/content/multi-cc-switcher/ClaudeAccounts.sys.mjs";
 const mod = ChromeUtils.importESModule(MODULE);
 const { parseLink, artifactUuid } = mod;
 // The running script's own copy: loaded by the loader, the module has another
@@ -988,7 +990,7 @@ def main():
     parser.add_argument(
         "--via-loader",
         metavar="CHROME_DIR",
-        help="copy utils/, JS/claude-accounts.uc.js and JS/claude-accounts/ from this profile chrome "
+        help="copy utils/, JS/multi-cc-switcher.uc.js and JS/multi-cc-switcher/ from this profile chrome "
         "folder into the test profile and let fx-autoconfig (installed in Zen.app) load the script",
     )
     args = parser.parse_args()
@@ -1006,7 +1008,7 @@ def main():
         shutil.copytree(source / "utils", target / "utils")
         (target / "JS").mkdir(parents=True)
         shutil.copy2(source / "JS" / SCRIPT.name, target / "JS" / SCRIPT.name)
-        shutil.copytree(source / "JS" / "claude-accounts", target / "JS" / "claude-accounts")
+        shutil.copytree(source / "JS" / FOLDER, target / "JS" / FOLDER)
 
     env = dict(os.environ)
     # Lets Marionette run scripts in the browser's own (chrome) window.

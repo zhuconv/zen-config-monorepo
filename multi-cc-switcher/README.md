@@ -1,4 +1,4 @@
-# Claude Accounts for Zen
+# multi-cc-switcher
 
 Open each claude.ai link in the Claude account it belongs to, when you use several. Each account gets a container of its own (`Claude · <alias>`), signed in once, so all of them stay signed in side by side. A link from another app, such as a terminal, opens in the right container. When the link doesn't say which account it belongs to, a small picker asks.
 
@@ -28,6 +28,8 @@ From the repository root, `./install.sh` installs this mod with the others. For 
 ./install.sh     # script into your default Zen profile, its test into the self-check
 ./uninstall.sh   # undo it (your containers and their logins stay)
 ```
+
+The script is `multi-cc-switcher.uc.js`, with its module in `multi-cc-switcher/`. It used to be `claude-accounts.uc.js` and `claude-accounts/`: `install.sh` removes those, so it doesn't load twice. The account table, the settings and the containers keep their names.
 
 Restart Zen afterwards: open `about:support` and click **Clear startup cache…**.
 

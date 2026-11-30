@@ -1,13 +1,15 @@
 #!/bin/bash
-# Installs Claude Accounts into your own Zen:
-#   1. claude-accounts.uc.js and claude-accounts/ into the profile's chrome/JS
+# Installs multi-cc-switcher into your own Zen:
+#   1. multi-cc-switcher.uc.js and multi-cc-switcher/ into the profile's chrome/JS
 #   2. its end-to-end test into ~/Library/Application Support/multi-cc-switcher,
 #      registered with the self-check arc-like-cmdT/install.sh sets up, so
 #      each Zen update tests this mod too
-# It needs the fx-autoconfig loader that arc-like-cmdT/install.sh puts in
-# place, and your account table at ~/.config/claude-accounts/accounts.json
-# (accounts.example.json shows the format). Safe to run again. Restart Zen
-# afterwards.
+# It removes what an install from before the rename left
+# (claude-accounts.uc.js, claude-accounts/, checks.d/claude-accounts.json),
+# so the script doesn't load twice. It needs the fx-autoconfig loader that
+# arc-like-cmdT/install.sh puts in place, and your account table at
+# ~/.config/claude-accounts/accounts.json (accounts.example.json shows the
+# format). Safe to run again. Restart Zen afterwards.
 #
 #   ./install.sh                # the profile Zen opens by default
 #   ./install.sh PROFILE_DIR    # a specific profile
@@ -19,6 +21,8 @@ ZEN_DATA="$HOME/Library/Application Support/zen"
 SUPPORT="$HOME/Library/Application Support/multi-cc-switcher"
 SELFCHECK="$HOME/Library/Application Support/arc-like-cmdT"
 TABLE="$HOME/.config/claude-accounts/accounts.json"
+# The name the script and its folder had before the rename.
+OLD=claude-accounts
 
 if [ $# -ge 1 ]; then
   PROFILE="$1"
@@ -41,20 +45,33 @@ copy() {
   fi
 }
 
+# Removes a file or folder an install from before the rename left.
+remove_old() {
+  if [ -e "$1" ] || [ -L "$1" ]; then
+    rm -rf "$1"
+    echo "  removed ${1/#$HOME/~}"
+  fi
+}
+
 echo "Profile ${PROFILE/#$HOME/~}"
-copy "$HERE/claude-accounts.uc.js" "$PROFILE/chrome/JS/claude-accounts.uc.js"
-mkdir -p "$PROFILE/chrome/JS/claude-accounts"
-rsync -a --delete "$HERE/claude-accounts/" "$PROFILE/chrome/JS/claude-accounts/"
+copy "$HERE/multi-cc-switcher.uc.js" "$PROFILE/chrome/JS/multi-cc-switcher.uc.js"
+mkdir -p "$PROFILE/chrome/JS/multi-cc-switcher"
+rsync -a --delete "$HERE/multi-cc-switcher/" "$PROFILE/chrome/JS/multi-cc-switcher/"
+remove_old "$PROFILE/chrome/JS/$OLD.uc.js"
+remove_old "$PROFILE/chrome/JS/$OLD"
 
 echo "Self-check in ${SUPPORT/#$HOME/~}"
 copy "$HERE/test/run_test.py" "$SUPPORT/test/run_test.py"
-copy "$HERE/claude-accounts.uc.js" "$SUPPORT/claude-accounts.uc.js"
-mkdir -p "$SUPPORT/claude-accounts"
-rsync -a --delete "$HERE/claude-accounts/" "$SUPPORT/claude-accounts/"
+copy "$HERE/multi-cc-switcher.uc.js" "$SUPPORT/multi-cc-switcher.uc.js"
+mkdir -p "$SUPPORT/multi-cc-switcher"
+rsync -a --delete "$HERE/multi-cc-switcher/" "$SUPPORT/multi-cc-switcher/"
+remove_old "$SUPPORT/$OLD.uc.js"
+remove_old "$SUPPORT/$OLD"
 if [ -d "$SELFCHECK" ]; then
   mkdir -p "$SELFCHECK/checks.d"
-  /usr/bin/python3 -c 'import json, sys; json.dump({"name": "Claude Accounts", "script": "claude-accounts.uc.js", "test": sys.argv[1]}, open(sys.argv[2], "w"), indent=2)' \
-    "$SUPPORT/test/run_test.py" "$SELFCHECK/checks.d/claude-accounts.json"
+  /usr/bin/python3 -c 'import json, sys; json.dump({"name": "multi-cc-switcher", "script": "multi-cc-switcher.uc.js", "test": sys.argv[1]}, open(sys.argv[2], "w"), indent=2)' \
+    "$SUPPORT/test/run_test.py" "$SELFCHECK/checks.d/multi-cc-switcher.json"
+  remove_old "$SELFCHECK/checks.d/$OLD.json"
   # Forget the last result so the next check covers this mod.
   rm -f "$SELFCHECK/state.json"
   launchctl kickstart "gui/$(id -u)/local.arc-like-cmdT.healthcheck" 2>/dev/null || true

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Removes what install.sh set up: PR Live Folder, Claude Accounts, Tab
+# Removes what install.sh set up: PR Live Folder, multi-cc-switcher, Tab
 # Autofill, its self-check and the fx-autoconfig loader. Restart Zen
 # afterwards.
 #

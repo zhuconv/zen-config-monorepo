@@ -1,12 +1,12 @@
 // ==UserScript==
-// @name           Claude Accounts
+// @name           multi-cc-switcher
 // @description    Opens claude.ai links from other apps in the right Claude account: one container per account, and a quick picker when the link doesn't say which.
 // @include        main
 // @ignorecache
 // @version        0.1.0
 // ==/UserScript==
 
-/* Window side of Claude Accounts:
+/* Window side of multi-cc-switcher:
  *  - takes over claude.ai links (and Claude Code's sign-in links) that other
  *    apps open, and opens each in its account's container: the one the link's
  *    `#acct=<alias>` tag or `login_hint` names, else the one picked in a small
@@ -16,7 +16,7 @@
  *    bar with buttons to open it in another;
  *  - adds "Open in Another Claude Account…" to the tab menu of claude.ai tabs
  *    and a toolbar button that does the same, or opens claude.ai in an account.
- * claude-accounts/ClaudeAccounts.sys.mjs keeps what all windows share.
+ * multi-cc-switcher/ClaudeAccounts.sys.mjs keeps what all windows share.
  * Prefs: uc.claude-accounts.enabled (true),
  *        uc.claude-accounts.ask-for-tagged (false: a tagged link opens at once),
  *        uc.claude-accounts.config (the account table's path).
@@ -34,7 +34,7 @@
   window[INSTANCE]?.destroy();
 
   const SCRIPT_URL = Components.stack.filename.split(" -> ").pop();
-  const BASE = SCRIPT_URL.slice(0, SCRIPT_URL.lastIndexOf("/") + 1) + "claude-accounts/";
+  const BASE = SCRIPT_URL.slice(0, SCRIPT_URL.lastIndexOf("/") + 1) + "multi-cc-switcher/";
   const { ClaudeAccounts, parseLink } = ChromeUtils.importESModule(BASE + "ClaudeAccounts.sys.mjs");
 
   const HTML = "http://www.w3.org/1999/xhtml";

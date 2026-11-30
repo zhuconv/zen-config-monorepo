@@ -1,9 +1,9 @@
 #!/bin/bash
-# Removes Claude Accounts from your Zen profile and from the self-check. Your
-# account table (~/.config/claude-accounts) and the "Claude · <alias>"
-# containers stay, with their logins: remove a container in Zen's settings if
-# you no longer want it. The fx-autoconfig loader stays too. Restart Zen
-# afterwards.
+# Removes multi-cc-switcher from your Zen profile and from the self-check,
+# under its name and the one it had before (claude-accounts). Your account
+# table (~/.config/claude-accounts) and the "Claude · <alias>" containers
+# stay, with their logins: remove a container in Zen's settings if you no
+# longer want it. The fx-autoconfig loader stays too. Restart Zen afterwards.
 #
 #   ./uninstall.sh                # the profile Zen opens by default
 #   ./uninstall.sh PROFILE_DIR
@@ -19,9 +19,11 @@ else
   PROFILE="$ZEN_DATA/$rel"
 fi
 
-rm -f "$PROFILE/chrome/JS/claude-accounts.uc.js"
-rm -rf "$PROFILE/chrome/JS/claude-accounts"
+for name in multi-cc-switcher claude-accounts; do
+  rm -f "$PROFILE/chrome/JS/$name.uc.js"
+  rm -rf "$PROFILE/chrome/JS/$name"
+  rm -f "$SELFCHECK/checks.d/$name.json"
+done
 rm -f "$PROFILE/claude-accounts-memory.json"
 rm -rf "$SUPPORT"
-rm -f "$SELFCHECK/checks.d/claude-accounts.json"
 echo "Removed. Restart Zen (about:support > Clear startup cache…)."

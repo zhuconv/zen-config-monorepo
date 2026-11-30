@@ -1,4 +1,4 @@
-/* Shared side of Claude Accounts: one copy for all windows.
+/* Shared side of multi-cc-switcher: one copy for all windows.
  *  - reads the account table (~/.config/claude-accounts/accounts.json, or the
  *    file the pref uc.claude-accounts.config names);
  *  - keeps one container per account ("Claude · <alias>");
@@ -183,8 +183,8 @@ function normalizeAccounts(raw) {
 }
 
 /**
- * Offers a link from another app to the Claude Accounts of `win`; true when it
- * takes the link. A window whose script is still starting, as when the link
+ * Offers a link from another app to the script in `win`; true when it takes
+ * the link. A window whose script is still starting, as when the link
  * started Zen (Zen 1.25 hands it over once the window is up), takes a Claude
  * link and decides when it has started; `asUsual` then opens a link it
  * doesn't use the way Zen would have.
@@ -483,9 +483,9 @@ export const ClaudeAccounts = {
 
   /**
    * Hooks the places a link from another app reaches a window, once for all
-   * windows. Each hook asks the window the link is for whether its Claude
-   * Accounts takes it (offerLink); a window without one, or after it unloads,
-   * gets the link as before.
+   * windows. Each hook asks the window the link is for whether its script
+   * takes it (offerLink); a window without one, or after it unloads, gets the
+   * link as before.
    */
   hookExternalLinks() {
     this._hookRouter();

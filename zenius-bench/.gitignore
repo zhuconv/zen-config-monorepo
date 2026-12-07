@@ -1,0 +1,6 @@
+zenius/
+runs/
+.DS_Store
+node_modules/
+# the hard split's answer keys stay local: the repo is public
+tasks/keys-hard.json

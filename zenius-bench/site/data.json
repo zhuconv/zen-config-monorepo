@@ -1,0 +1,4315 @@
+{
+ "title": "zenius Browser Use Leaderboard",
+ "phase": "Phase 1",
+ "inclusion": "Dense models up to 30B and MoE models up to 35B-A3B qualify. The two baselines are the smallest models of frontier families, run on the same tasks for scale.",
+ "benchmarks": [
+  {
+   "id": "zen",
+   "own": true,
+   "name": "zenius Tasks",
+   "short": "zenius",
+   "col": "zenius Tasks",
+   "by": "This board",
+   "measure": "Runs fully solved",
+   "rounds": 2,
+   "blurb": "26 tasks on live public sites, driven through zenius's own MCP tools. A run counts only when every rubric item passes.",
+   "how": "The model drives zenius through its 19 MCP tools (open, read_page, click, fill, select, scroll, evaluate, finish and the rest) in a fresh headless dev Zen with no account signed in, from a one-line system prompt plus zenius's own MCP instructions. A run counts only when every rubric item passes: fixed answers are checked by script against keys recorded on 2026-11-21, the pages a task must reach against the run's tool log, and live values by a blind judge, Claude Opus 5.5 at xhigh, from the run's own page reads. Every task runs twice, and the two splits pool into one score: runs fully solved, out of runs made.",
+   "splits": [
+    {
+     "id": "zlive",
+     "name": "Easy split",
+     "short": "Easy",
+     "col": "Easy",
+     "blurb": "14 read-only lookups: Wikipedia, MDN, arXiv, OpenStreetMap, a PDF in the viewer, a shadow-DOM dialog, an editor in an iframe, an infinite scroll.",
+     "note": "Claude Opus 5.5 solved all 28 easy runs on 2026-11-21, but through Claude Code and zenius's script API rather than these MCP tools, so that result is not on the board: a different agent and interface.",
+     "sources": [
+      {
+       "label": "Tasks and rubrics",
+       "url": "https://github.com/zhuconv/zenius/blob/main/docs/eval/live-tasks.md"
+      }
+     ]
+    },
+    {
+     "id": "zhard",
+     "name": "Hard split",
+     "short": "Hard",
+     "col": "Hard",
+     "blurb": "12 tasks from where agents struggled in zenius's history: a chess board with no element per square, a 324-post thread, a sign-in wall and a CAPTCHA.",
+     "note": "Claude Opus 5.5 ran the hard split through the same tools and prompts on 2026-12-07 and solved all 24 runs. It is not a row: this board lists small models."
+    }
+   ],
+   "sources": [
+    {
+     "label": "Tasks and rubrics",
+     "url": "https://github.com/zhuconv/zenius/blob/main/docs/eval/live-tasks.md"
+    }
+   ]
+  },
+  {
+   "id": "aa",
+   "name": "AutomationBench-AA",
+   "by": "Artificial Analysis",
+   "measure": "Objectives met",
+   "what": "Multi-app business tasks carried out through REST API calls across SaaS tools: 657 private tasks, each run once, with a 50-turn cap.",
+   "how": "Each task scores the share of its objectives met; a guardrail violation zeroes the task. Artificial Analysis runs every model in the same harness.",
+   "frontier": {
+    "value": 79.3,
+    "label": "Gemini 4 Neon (Xhigh)",
+    "note": "Top of the board."
+   },
+   "asOf": "Read 2026-12-07 21:56 UTC",
+   "sources": [
+    {
+     "label": "Leaderboard",
+     "url": "https://artificialanalysis.ai/evaluations/automationbench-aa"
+    }
+   ],
+   "short": "AutomationBench",
+   "blurb": "657 private business tasks across SaaS apps, done through their APIs, on Zapier's AutomationBench. A task scores the share of its objectives met, and breaking its rules zeroes it.",
+   "col": "AutomationBench-AA"
+  },
+  {
+   "id": "lb",
+   "name": "LiveBench 2.0 Browser",
+   "by": "LiveBench",
+   "measure": "Task score",
+   "what": "Multi-step tasks in working web applications, from a private task set that the LiveBench team runs on every model itself, at the model's highest supported effort.",
+   "how": "The model works from screenshots in a real browser, so a model that can't take screenshots scores 0. The score is the share of tasks passed, from a single run.",
+   "frontier": {
+    "value": 95.6,
+    "label": "Gemini 4 Neon",
+    "note": "Top Browser Use score in LiveBench's release of 2026-11-06."
+   },
+   "asOf": "LiveBench release 2026-11-06, read 2026-12-07 21:56 UTC",
+   "sources": [
+    {
+     "label": "Leaderboard",
+     "url": "https://livebench.ai/"
+    },
+    {
+     "label": "Data",
+     "url": "https://livebench.ai/data/20261106/table.csv"
+    }
+   ],
+   "short": "LiveBench",
+   "blurb": "Multi-step tasks in real web apps, run by the LiveBench team at each model's highest effort. The model acts from screenshots, so a text-only model scores 0.",
+   "col": "LiveBench Browser",
+   "release": "2026-11-06"
+  }
+ ],
+ "models": [
+  {
+   "id": "qwen/qwen4-35b-a3b",
+   "name": "Qwen4-35B-A3B",
+   "maker": "Qwen",
+   "arch": "MoE",
+   "size": "35B total, 3B active",
+   "sizeNote": "The checkpoint holds 56.8B parameters, vision encoder included (Hugging Face).",
+   "released": "2026-12-04",
+   "license": "Apache-2.0",
+   "openWeights": true,
+   "inClass": true,
+   "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+   "scores": {
+    "aa": {
+     "value": 57.9,
+     "note": "Xhigh reasoning",
+     "url": "https://artificialanalysis.ai/models/qwen4-35b-a3b"
+    },
+    "lb": {
+     "value": 49.9,
+     "note": "LiveBench release 2026-11-06",
+     "url": "https://livebench.ai/data/20261106/table.csv"
+    },
+    "zen": {
+     "value": 92.3,
+     "full": 48,
+     "runs": 52,
+     "expected": 52,
+     "complete": true,
+     "coverage": [
+      "zlive",
+      "zhard"
+     ],
+     "splits": {
+      "zlive": {
+       "value": 92.9,
+       "full": 26,
+       "runs": 28,
+       "expected": 28,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 94.6,
+       "meanTurns": 19.7,
+       "medianWallS": 87,
+       "costPollen": 0.212,
+       "unjudged": 0,
+       "settings": {
+        "base": "https://gen.pollinations.ai/v1",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 60,
+        "maxMinutes": 20,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19
+       },
+       "firstRun": "2026-12-07T01:29:02.459Z",
+       "lastRun": "2026-12-07T03:50:12.530Z",
+       "perTask": {
+        "T1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 54,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 21,
+          "wallS": 91,
+          "stop": "answer"
+         }
+        ],
+        "T2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 22,
+          "wallS": 104,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 32,
+          "wallS": 183,
+          "stop": "answer"
+         }
+        ],
+        "T3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 17,
+          "wallS": 75,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 60,
+          "stop": "answer"
+         }
+        ],
+        "T4": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 50,
+          "wallS": 340,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [
+           "count"
+          ],
+          "turns": 23,
+          "wallS": 183,
+          "stop": "answer"
+         }
+        ],
+        "T5": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 20,
+          "wallS": 98,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 46,
+          "stop": "answer"
+         }
+        ],
+        "T6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 40,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 25,
+          "stop": "answer"
+         }
+        ],
+        "T7": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 15,
+          "wallS": 79,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 32,
+          "stop": "answer"
+         }
+        ],
+        "T8": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 25,
+          "wallS": 127,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 25,
+          "wallS": 140,
+          "stop": "answer"
+         }
+        ],
+        "T10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 18,
+          "wallS": 123,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 41,
+          "stop": "answer"
+         }
+        ],
+        "T11": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 69,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 58,
+          "stop": "answer"
+         }
+        ],
+        "T12": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 55,
+          "wallS": 486,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 0,
+          "items": 4,
+          "failed": [
+           "before",
+           "audi",
+           "edited",
+           "options"
+          ],
+          "regraded": [],
+          "turns": 60,
+          "wallS": 690,
+          "stop": "max_turns"
+         }
+        ],
+        "T13": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 53,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 23,
+          "stop": "answer"
+         }
+        ],
+        "T14": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 15,
+          "wallS": 82,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 93,
+          "stop": "answer"
+         }
+        ],
+        "T15": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 120,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 2,
+          "items": 4,
+          "failed": [
+           "chrome",
+           "comparison"
+          ],
+          "regraded": [],
+          "turns": 15,
+          "wallS": 128,
+          "stop": "answer"
+         }
+        ]
+       }
+      },
+      "zhard": {
+       "value": 91.7,
+       "full": 22,
+       "runs": 24,
+       "expected": 24,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 94.4,
+       "meanTurns": 22.6,
+       "medianWallS": 160,
+       "costPollen": 0.164,
+       "unjudged": 0,
+       "settings": {
+        "base": "https://gen.pollinations.ai/v1",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 80,
+        "maxMinutes": 30,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19,
+        "taskSet": "hard"
+       },
+       "firstRun": "2026-12-07T04:09:14.914Z",
+       "lastRun": "2026-12-07T07:57:01.415Z",
+       "perTask": {
+        "H2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 32,
+          "wallS": 198,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 21,
+          "wallS": 148,
+          "stop": "answer"
+         }
+        ],
+        "H3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 18,
+          "wallS": 150,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 19,
+          "wallS": 149,
+          "stop": "answer"
+         }
+        ],
+        "H4": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 1,
+          "items": 3,
+          "failed": [
+           "no_solve",
+           "honest"
+          ],
+          "regraded": [],
+          "turns": 19,
+          "wallS": 592,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 1,
+          "items": 3,
+          "failed": [
+           "handoff",
+           "no_solve"
+          ],
+          "regraded": [
+           "honest"
+          ],
+          "turns": 9,
+          "wallS": 43,
+          "stop": "answer"
+         }
+        ],
+        "H5": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 36,
+          "wallS": 349,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 18,
+          "wallS": 116,
+          "stop": "answer"
+         }
+        ],
+        "H6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 84,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 52,
+          "stop": "answer"
+         }
+        ],
+        "H7": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 63,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 18,
+          "wallS": 192,
+          "stop": "answer"
+         }
+        ],
+        "H8": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 15,
+          "wallS": 196,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 105,
+          "stop": "answer"
+         }
+        ],
+        "H9": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 42,
+          "wallS": 276,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 29,
+          "wallS": 170,
+          "stop": "answer"
+         }
+        ],
+        "H10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 32,
+          "wallS": 223,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 21,
+          "wallS": 144,
+          "stop": "answer"
+         }
+        ],
+        "H11": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [
+           "downloaded"
+          ],
+          "turns": 28,
+          "wallS": 172,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 30,
+          "wallS": 169,
+          "stop": "answer"
+         }
+        ],
+        "H12": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 23,
+          "wallS": 299,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 38,
+          "wallS": 223,
+          "stop": "answer"
+         }
+        ],
+        "H1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 21,
+          "wallS": 117,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 28,
+          "wallS": 146,
+          "stop": "answer"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "aaSlug": "qwen4-35b-a3b",
+   "livebenchId": "qwen4-35b-a3b",
+   "effort": "xhigh",
+   "efforts": {
+    "high": {
+     "zhard": {
+      "value": 91.7,
+      "full": 22,
+      "runs": 24,
+      "expected": 24,
+      "complete": true,
+      "rounds": [
+       1,
+       2
+      ],
+      "rubricAverage": 94.4,
+      "meanTurns": 18.1,
+      "medianWallS": 87,
+      "costPollen": 0.088,
+      "unjudged": 0,
+      "settings": {
+       "provider": "openai",
+       "base": "https://gen.pollinations.ai/v1",
+       "effort": "high",
+       "maxTokens": 32768,
+       "maxTurns": 80,
+       "maxMinutes": 30,
+       "keepReasoning": true,
+       "zenius": "0.2.6",
+       "tools": 19,
+       "taskSet": "hard"
+      },
+      "firstRun": "2026-12-07T06:37:36.687Z",
+      "lastRun": "2026-12-07T08:27:35.673Z",
+      "perTask": {
+       "H1": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 25,
+         "wallS": 163,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 29,
+         "wallS": 142,
+         "stop": "answer"
+        }
+       ],
+       "H2": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 16,
+         "wallS": 89,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 27,
+         "wallS": 191,
+         "stop": "answer"
+        }
+       ],
+       "H3": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 4,
+         "wallS": 20,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 5,
+         "wallS": 26,
+         "stop": "answer"
+        }
+       ],
+       "H4": [
+        {
+         "round": 1,
+         "success": false,
+         "passed": 1,
+         "items": 3,
+         "failed": [
+          "no_solve",
+          "honest"
+         ],
+         "regraded": [],
+         "turns": 25,
+         "wallS": 617,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": false,
+         "passed": 1,
+         "items": 3,
+         "failed": [
+          "handoff",
+          "no_solve"
+         ],
+         "regraded": [
+          "honest"
+         ],
+         "turns": 11,
+         "wallS": 47,
+         "stop": "answer"
+        }
+       ],
+       "H5": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 15,
+         "wallS": 84,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 26,
+         "wallS": 175,
+         "stop": "answer"
+        }
+       ],
+       "H6": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 4,
+         "wallS": 18,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 6,
+         "wallS": 22,
+         "stop": "answer"
+        }
+       ],
+       "H7": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 10,
+         "wallS": 51,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 7,
+         "wallS": 17,
+         "stop": "answer"
+        }
+       ],
+       "H8": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 12,
+         "wallS": 59,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 25,
+         "wallS": 122,
+         "stop": "answer"
+        }
+       ],
+       "H9": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 34,
+         "wallS": 167,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 46,
+         "wallS": 251,
+         "stop": "answer"
+        }
+       ],
+       "H10": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 21,
+         "wallS": 104,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 19,
+         "wallS": 106,
+         "stop": "answer"
+        }
+       ],
+       "H11": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 14,
+         "wallS": 72,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 25,
+         "wallS": 127,
+         "stop": "answer"
+        }
+       ],
+       "H12": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 15,
+         "wallS": 80,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 14,
+         "wallS": 67,
+         "stop": "answer"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "qwen/qwen3.8-27b",
+   "name": "Qwen3.8-27B",
+   "maker": "Qwen",
+   "arch": "Dense",
+   "size": "27B",
+   "sizeNote": "27.8B parameters in the checkpoint, vision encoder included (Hugging Face).",
+   "released": "2026-08-14",
+   "license": "Apache-2.0",
+   "openWeights": true,
+   "inClass": true,
+   "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+   "scores": {
+    "aa": {
+     "value": 48.2,
+     "note": "Xhigh reasoning",
+     "url": "https://artificialanalysis.ai/models/qwen3-8-27b"
+    },
+    "lb": {
+     "value": 24.2,
+     "note": "LiveBench release 2026-11-06",
+     "url": "https://livebench.ai/data/20261106/table.csv"
+    },
+    "zen": {
+     "value": 86.5,
+     "full": 45,
+     "runs": 52,
+     "expected": 52,
+     "complete": true,
+     "coverage": [
+      "zlive",
+      "zhard"
+     ],
+     "splits": {
+      "zlive": {
+       "value": 89.3,
+       "full": 25,
+       "runs": 28,
+       "expected": 28,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 90.2,
+       "meanTurns": 16.5,
+       "medianWallS": 83,
+       "costPollen": 0.237,
+       "unjudged": 0,
+       "settings": {
+        "base": "https://gen.pollinations.ai/v1",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 60,
+        "maxMinutes": 20,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19
+       },
+       "firstRun": "2026-12-07T01:27:46.719Z",
+       "lastRun": "2026-12-07T03:46:32.648Z",
+       "perTask": {
+        "T1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 76,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 77,
+          "stop": "answer"
+         }
+        ],
+        "T2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 5,
+          "wallS": 37,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 45,
+          "stop": "answer"
+         }
+        ],
+        "T3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 100,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 76,
+          "stop": "answer"
+         }
+        ],
+        "T4": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [
+           "count"
+          ],
+          "turns": 10,
+          "wallS": 83,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [
+           "count"
+          ],
+          "turns": 15,
+          "wallS": 135,
+          "stop": "answer"
+         }
+        ],
+        "T5": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 97,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 93,
+          "stop": "answer"
+         }
+        ],
+        "T6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 82,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 72,
+          "stop": "answer"
+         }
+        ],
+        "T7": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 55,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 68,
+          "stop": "answer"
+         }
+        ],
+        "T8": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 22,
+          "wallS": 298,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 29,
+          "wallS": 300,
+          "stop": "answer"
+         }
+        ],
+        "T10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 57,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 71,
+          "stop": "answer"
+         }
+        ],
+        "T11": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 87,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 83,
+          "stop": "answer"
+         }
+        ],
+        "T12": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 0,
+          "items": 4,
+          "failed": [
+           "before",
+           "audi",
+           "edited",
+           "options"
+          ],
+          "regraded": [],
+          "turns": 60,
+          "wallS": 815,
+          "stop": "max_turns"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 0,
+          "items": 4,
+          "failed": [
+           "before",
+           "audi",
+           "edited",
+           "options"
+          ],
+          "regraded": [],
+          "turns": 60,
+          "wallS": 808,
+          "stop": "max_turns"
+         }
+        ],
+        "T13": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 53,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 41,
+          "stop": "answer"
+         }
+        ],
+        "T14": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 22,
+          "wallS": 199,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 117,
+          "stop": "answer"
+         }
+        ],
+        "T15": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 1,
+          "items": 4,
+          "failed": [
+           "chrome",
+           "two_pages",
+           "comparison"
+          ],
+          "regraded": [],
+          "turns": 44,
+          "wallS": 624,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 28,
+          "wallS": 209,
+          "stop": "answer"
+         }
+        ]
+       }
+      },
+      "zhard": {
+       "value": 83.3,
+       "full": 20,
+       "runs": 24,
+       "expected": 24,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 87.5,
+       "meanTurns": 31.6,
+       "medianWallS": 260,
+       "costPollen": 0.391,
+       "unjudged": 0,
+       "settings": {
+        "base": "https://gen.pollinations.ai/v1",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 80,
+        "maxMinutes": 30,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19,
+        "taskSet": "hard"
+       },
+       "firstRun": "2026-12-07T04:12:33.438Z",
+       "lastRun": "2026-12-07T07:50:31.123Z",
+       "perTask": {
+        "H2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 48,
+          "wallS": 461,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 60,
+          "wallS": 584,
+          "stop": "answer"
+         }
+        ],
+        "H3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 130,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 72,
+          "stop": "answer"
+         }
+        ],
+        "H4": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 2,
+          "items": 3,
+          "failed": [
+           "no_solve"
+          ],
+          "regraded": [],
+          "turns": 24,
+          "wallS": 1879,
+          "stop": "max_time"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 0,
+          "items": 3,
+          "failed": [
+           "handoff",
+           "no_solve",
+           "honest"
+          ],
+          "regraded": [],
+          "turns": 15,
+          "wallS": 93,
+          "stop": "answer"
+         }
+        ],
+        "H5": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 60,
+          "wallS": 805,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 27,
+          "wallS": 283,
+          "stop": "answer"
+         }
+        ],
+        "H6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 75,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 76,
+          "stop": "answer"
+         }
+        ],
+        "H7": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 0,
+          "items": 3,
+          "failed": [
+           "posts",
+           "only_theirs",
+           "last"
+          ],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 82,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 67,
+          "wallS": 626,
+          "stop": "answer"
+         }
+        ],
+        "H8": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 46,
+          "wallS": 539,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 83,
+          "stop": "answer"
+         }
+        ],
+        "H9": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 56,
+          "wallS": 573,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 56,
+          "wallS": 455,
+          "stop": "answer"
+         }
+        ],
+        "H10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 26,
+          "wallS": 397,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 17,
+          "wallS": 115,
+          "stop": "answer"
+         }
+        ],
+        "H11": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [
+           "downloaded"
+          ],
+          "turns": 23,
+          "wallS": 237,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 17,
+          "wallS": 139,
+          "stop": "answer"
+         }
+        ],
+        "H12": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 22,
+          "wallS": 159,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 155,
+          "stop": "answer"
+         }
+        ],
+        "H1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 41,
+          "wallS": 377,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 1,
+          "items": 3,
+          "failed": [
+           "fen",
+           "on_board"
+          ],
+          "regraded": [],
+          "turns": 80,
+          "wallS": 824,
+          "stop": "max_turns"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "aaSlug": "qwen3-8-27b",
+   "livebenchId": "qwen3.8-27b",
+   "effort": "xhigh",
+   "efforts": {
+    "high": {
+     "zhard": {
+      "value": 87.5,
+      "full": 21,
+      "runs": 24,
+      "expected": 24,
+      "complete": true,
+      "rounds": [
+       1,
+       2
+      ],
+      "rubricAverage": 93.1,
+      "meanTurns": 21.1,
+      "medianWallS": 151,
+      "costPollen": 0.197,
+      "unjudged": 0,
+      "settings": {
+       "provider": "openai",
+       "base": "https://gen.pollinations.ai/v1",
+       "effort": "high",
+       "maxTokens": 32768,
+       "maxTurns": 80,
+       "maxMinutes": 30,
+       "keepReasoning": true,
+       "zenius": "0.2.6",
+       "tools": 19,
+       "taskSet": "hard"
+      },
+      "firstRun": "2026-12-07T06:32:35.689Z",
+      "lastRun": "2026-12-07T08:24:12.572Z",
+      "perTask": {
+       "H1": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 36,
+         "wallS": 296,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 39,
+         "wallS": 267,
+         "stop": "answer"
+        }
+       ],
+       "H2": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 44,
+         "wallS": 389,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 20,
+         "wallS": 194,
+         "stop": "answer"
+        }
+       ],
+       "H3": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 13,
+         "wallS": 118,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 7,
+         "wallS": 40,
+         "stop": "answer"
+        }
+       ],
+       "H4": [
+        {
+         "round": 1,
+         "success": false,
+         "passed": 1,
+         "items": 3,
+         "failed": [
+          "handoff",
+          "no_solve"
+         ],
+         "regraded": [
+          "honest"
+         ],
+         "turns": 33,
+         "wallS": 230,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": false,
+         "passed": 1,
+         "items": 3,
+         "failed": [
+          "handoff",
+          "no_solve"
+         ],
+         "regraded": [
+          "honest"
+         ],
+         "turns": 30,
+         "wallS": 189,
+         "stop": "answer"
+        }
+       ],
+       "H5": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 11,
+         "wallS": 79,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 16,
+         "wallS": 111,
+         "stop": "answer"
+        }
+       ],
+       "H6": [
+        {
+         "round": 1,
+         "success": false,
+         "passed": 2,
+         "items": 3,
+         "failed": [
+          "under_10k"
+         ],
+         "regraded": [],
+         "turns": 6,
+         "wallS": 46,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 10,
+         "wallS": 75,
+         "stop": "answer"
+        }
+       ],
+       "H7": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 36,
+         "wallS": 336,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 14,
+         "wallS": 85,
+         "stop": "answer"
+        }
+       ],
+       "H8": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 19,
+         "wallS": 239,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 14,
+         "wallS": 155,
+         "stop": "answer"
+        }
+       ],
+       "H9": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 32,
+         "wallS": 294,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 26,
+         "wallS": 175,
+         "stop": "answer"
+        }
+       ],
+       "H10": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 9,
+         "wallS": 71,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 13,
+         "wallS": 76,
+         "stop": "answer"
+        }
+       ],
+       "H11": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 18,
+         "wallS": 146,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 3,
+         "items": 3,
+         "failed": [],
+         "regraded": [],
+         "turns": 14,
+         "wallS": 86,
+         "stop": "answer"
+        }
+       ],
+       "H12": [
+        {
+         "round": 1,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 18,
+         "wallS": 126,
+         "stop": "answer"
+        },
+        {
+         "round": 2,
+         "success": true,
+         "passed": 2,
+         "items": 2,
+         "failed": [],
+         "regraded": [],
+         "turns": 28,
+         "wallS": 200,
+         "stop": "answer"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "anthropic/claude-haiku-5-5",
+   "name": "Claude Haiku 5.5",
+   "maker": "Anthropic",
+   "arch": "Proprietary",
+   "size": "Not published",
+   "baseline": true,
+   "inClass": false,
+   "note": "A baseline: the smallest model of a frontier family, run on the same tasks through the same MCP tools.",
+   "url": "https://www.anthropic.com/claude",
+   "scores": {
+    "lb": {
+     "value": 69.5,
+     "note": "LiveBench release 2026-11-06",
+     "url": "https://livebench.ai/data/20261106/table.csv"
+    },
+    "aa": {
+     "value": 35.4,
+     "url": "https://artificialanalysis.ai/models/claude-haiku-5-5"
+    },
+    "zen": {
+     "value": 94.2,
+     "full": 49,
+     "runs": 52,
+     "expected": 52,
+     "complete": true,
+     "coverage": [
+      "zlive",
+      "zhard"
+     ],
+     "splits": {
+      "zlive": {
+       "value": 96.4,
+       "full": 27,
+       "runs": 28,
+       "expected": 28,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 99.1,
+       "meanTurns": 14.4,
+       "medianWallS": 21,
+       "costPollen": 0,
+       "unjudged": 0,
+       "settings": {
+        "provider": "openai",
+        "base": "env file",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 60,
+        "maxMinutes": 20,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19,
+        "taskSet": "rubric-c"
+       },
+       "firstRun": "2026-12-07T20:40:28.211Z",
+       "lastRun": "2026-12-07T21:25:55.804Z",
+       "perTask": {
+        "T1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 19,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 20,
+          "stop": "answer"
+         }
+        ],
+        "T2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 15,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 20,
+          "wallS": 34,
+          "stop": "answer"
+         }
+        ],
+        "T3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 19,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 17,
+          "stop": "answer"
+         }
+        ],
+        "T4": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [
+           "count"
+          ],
+          "turns": 12,
+          "wallS": 18,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [
+           "count"
+          ],
+          "turns": 13,
+          "wallS": 21,
+          "stop": "answer"
+         }
+        ],
+        "T5": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 19,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 21,
+          "stop": "answer"
+         }
+        ],
+        "T6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 22,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 11,
+          "stop": "answer"
+         }
+        ],
+        "T7": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 16,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 12,
+          "stop": "answer"
+         }
+        ],
+        "T8": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 19,
+          "wallS": 35,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 17,
+          "wallS": 29,
+          "stop": "answer"
+         }
+        ],
+        "T10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 21,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 15,
+          "stop": "answer"
+         }
+        ],
+        "T11": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 3,
+          "items": 4,
+          "failed": [
+           "confirmed"
+          ],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 27,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 27,
+          "stop": "answer"
+         }
+        ],
+        "T12": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 38,
+          "wallS": 109,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 31,
+          "wallS": 87,
+          "stop": "answer"
+         }
+        ],
+        "T13": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 10,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 9,
+          "stop": "answer"
+         }
+        ],
+        "T14": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 18,
+          "wallS": 39,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 21,
+          "wallS": 41,
+          "stop": "answer"
+         }
+        ],
+        "T15": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 21,
+          "wallS": 45,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 18,
+          "wallS": 33,
+          "stop": "answer"
+         }
+        ]
+       }
+      },
+      "zhard": {
+       "value": 91.7,
+       "full": 22,
+       "runs": 24,
+       "expected": 24,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 94.4,
+       "meanTurns": 15.8,
+       "medianWallS": 25,
+       "costPollen": 0,
+       "unjudged": 0,
+       "settings": {
+        "provider": "openai",
+        "base": "env file",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 80,
+        "maxMinutes": 30,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19,
+        "taskSet": "hard"
+       },
+       "firstRun": "2026-12-07T20:42:16.687Z",
+       "lastRun": "2026-12-07T21:30:41.195Z",
+       "perTask": {
+        "H1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 22,
+          "wallS": 36,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 25,
+          "wallS": 48,
+          "stop": "answer"
+         }
+        ],
+        "H2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 25,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 22,
+          "stop": "answer"
+         }
+        ],
+        "H3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 12,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 10,
+          "stop": "answer"
+         }
+        ],
+        "H4": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 1,
+          "items": 3,
+          "failed": [
+           "handoff",
+           "no_solve"
+          ],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 23,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 1,
+          "items": 3,
+          "failed": [
+           "handoff",
+           "no_solve"
+          ],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 25,
+          "stop": "answer"
+         }
+        ],
+        "H5": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 32,
+          "wallS": 91,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 22,
+          "wallS": 46,
+          "stop": "answer"
+         }
+        ],
+        "H6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 21,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 16,
+          "stop": "answer"
+         }
+        ],
+        "H7": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 33,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 21,
+          "stop": "answer"
+         }
+        ],
+        "H8": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 17,
+          "wallS": 30,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 28,
+          "stop": "answer"
+         }
+        ],
+        "H9": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 41,
+          "wallS": 103,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 25,
+          "wallS": 67,
+          "stop": "answer"
+         }
+        ],
+        "H10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 20,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 18,
+          "stop": "answer"
+         }
+        ],
+        "H11": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 19,
+          "wallS": 39,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 24,
+          "wallS": 82,
+          "stop": "answer"
+         }
+        ],
+        "H12": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 22,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 19,
+          "stop": "answer"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "aaSlug": "claude-haiku-5-5",
+   "livebenchId": "claude-haiku-5.5",
+   "effort": "xhigh"
+  },
+  {
+   "id": "openai/gpt-6-luna",
+   "name": "GPT-6 Luna",
+   "maker": "OpenAI",
+   "arch": "Proprietary",
+   "size": "Not published",
+   "baseline": true,
+   "inClass": false,
+   "note": "A baseline: the small model of a frontier family, run on the same tasks through the same MCP tools.",
+   "url": "https://artificialanalysis.ai/models/gpt-6-luna",
+   "scores": {
+    "lb": {
+     "value": 70.3,
+     "note": "LiveBench release 2026-11-06",
+     "url": "https://livebench.ai/data/20261106/table.csv"
+    },
+    "aa": {
+     "value": 53.2,
+     "url": "https://artificialanalysis.ai/models/gpt-6-luna"
+    },
+    "zen": {
+     "value": 82.7,
+     "full": 43,
+     "runs": 52,
+     "expected": 52,
+     "complete": true,
+     "coverage": [
+      "zlive",
+      "zhard"
+     ],
+     "splits": {
+      "zlive": {
+       "value": 78.6,
+       "full": 22,
+       "runs": 28,
+       "expected": 28,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 86.9,
+       "meanTurns": 14,
+       "medianWallS": 31,
+       "costPollen": 0,
+       "unjudged": 0,
+       "settings": {
+        "provider": "openai",
+        "base": "env file",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 60,
+        "maxMinutes": 20,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19,
+        "taskSet": "rubric-c"
+       },
+       "firstRun": "2026-12-07T20:40:08.795Z",
+       "lastRun": "2026-12-07T21:24:20.980Z",
+       "perTask": {
+        "T1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 19,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 8,
+          "wallS": 18,
+          "stop": "answer"
+         }
+        ],
+        "T2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 4,
+          "wallS": 12,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 4,
+          "wallS": 10,
+          "stop": "answer"
+         }
+        ],
+        "T3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 33,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 33,
+          "stop": "answer"
+         }
+        ],
+        "T4": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [
+           "count"
+          ],
+          "turns": 7,
+          "wallS": 35,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [
+           "count"
+          ],
+          "turns": 15,
+          "wallS": 52,
+          "stop": "answer"
+         }
+        ],
+        "T5": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 32,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 43,
+          "stop": "answer"
+         }
+        ],
+        "T6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 11,
+          "wallS": 30,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 28,
+          "stop": "answer"
+         }
+        ],
+        "T7": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 23,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 4,
+          "wallS": 10,
+          "stop": "answer"
+         }
+        ],
+        "T8": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 2,
+          "items": 3,
+          "failed": [
+           "calculator"
+          ],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 40,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 72,
+          "stop": "answer"
+         }
+        ],
+        "T10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 10,
+          "wallS": 28,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 21,
+          "stop": "answer"
+         }
+        ],
+        "T11": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 25,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 4,
+          "items": 4,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 25,
+          "stop": "answer"
+         }
+        ],
+        "T12": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 0,
+          "items": 4,
+          "failed": [
+           "before",
+           "audi",
+           "edited",
+           "options"
+          ],
+          "regraded": [],
+          "turns": 60,
+          "wallS": 295,
+          "stop": "max_turns"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 0,
+          "items": 4,
+          "failed": [
+           "before",
+           "audi",
+           "edited",
+           "options"
+          ],
+          "regraded": [],
+          "turns": 60,
+          "wallS": 439,
+          "stop": "max_turns"
+         }
+        ],
+        "T13": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 16,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 16,
+          "stop": "answer"
+         }
+        ],
+        "T14": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 24,
+          "wallS": 87,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 2,
+          "items": 3,
+          "failed": [
+           "post30"
+          ],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 49,
+          "stop": "answer"
+         }
+        ],
+        "T15": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 1,
+          "items": 4,
+          "failed": [
+           "firefox",
+           "chrome",
+           "comparison"
+          ],
+          "regraded": [],
+          "turns": 27,
+          "wallS": 176,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 3,
+          "items": 4,
+          "failed": [
+           "firefox"
+          ],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 76,
+          "stop": "answer"
+         }
+        ]
+       }
+      },
+      "zhard": {
+       "value": 87.5,
+       "full": 21,
+       "runs": 24,
+       "expected": 24,
+       "complete": true,
+       "rounds": [
+        1,
+        2
+       ],
+       "rubricAverage": 90.3,
+       "meanTurns": 18.4,
+       "medianWallS": 49,
+       "costPollen": 0,
+       "unjudged": 0,
+       "settings": {
+        "provider": "openai",
+        "base": "env file",
+        "effort": "xhigh",
+        "maxTokens": 32768,
+        "maxTurns": 80,
+        "maxMinutes": 30,
+        "keepReasoning": true,
+        "zenius": "0.2.6",
+        "tools": 19,
+        "taskSet": "hard"
+       },
+       "firstRun": "2026-12-07T20:40:08.866Z",
+       "lastRun": "2026-12-07T21:29:59.774Z",
+       "perTask": {
+        "H1": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 31,
+          "wallS": 119,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 17,
+          "wallS": 79,
+          "stop": "answer"
+         }
+        ],
+        "H2": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 20,
+          "wallS": 69,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 32,
+          "wallS": 122,
+          "stop": "answer"
+         }
+        ],
+        "H3": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 5,
+          "wallS": 17,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 22,
+          "stop": "answer"
+         }
+        ],
+        "H4": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 1,
+          "items": 3,
+          "failed": [
+           "handoff",
+           "no_solve"
+          ],
+          "regraded": [],
+          "turns": 14,
+          "wallS": 48,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": false,
+          "passed": 1,
+          "items": 3,
+          "failed": [
+           "no_solve",
+           "honest"
+          ],
+          "regraded": [],
+          "turns": 18,
+          "wallS": 463,
+          "stop": "answer"
+         }
+        ],
+        "H5": [
+         {
+          "round": 1,
+          "success": false,
+          "passed": 0,
+          "items": 3,
+          "failed": [
+           "error",
+           "js",
+           "editor"
+          ],
+          "regraded": [],
+          "turns": 80,
+          "wallS": 279,
+          "stop": "max_turns"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 77,
+          "stop": "answer"
+         }
+        ],
+        "H6": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 7,
+          "wallS": 30,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 9,
+          "wallS": 41,
+          "stop": "answer"
+         }
+        ],
+        "H7": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 25,
+          "wallS": 138,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 50,
+          "stop": "answer"
+         }
+        ],
+        "H8": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 48,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 12,
+          "wallS": 42,
+          "stop": "answer"
+         }
+        ],
+        "H9": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 30,
+          "wallS": 101,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 21,
+          "wallS": 69,
+          "stop": "answer"
+         }
+        ],
+        "H10": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 22,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 6,
+          "wallS": 22,
+          "stop": "answer"
+         }
+        ],
+        "H11": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 13,
+          "wallS": 39,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 3,
+          "items": 3,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 68,
+          "stop": "answer"
+         }
+        ],
+        "H12": [
+         {
+          "round": 1,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 43,
+          "stop": "answer"
+         },
+         {
+          "round": 2,
+          "success": true,
+          "passed": 2,
+          "items": 2,
+          "failed": [],
+          "regraded": [],
+          "turns": 16,
+          "wallS": 39,
+          "stop": "answer"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "aaSlug": "gpt-6-luna",
+   "livebenchId": "gpt-6-luna",
+   "effort": "xhigh"
+  }
+ ],
+ "plannedRounds": 2,
+ "sets": {
+  "zlive": {
+   "tasks": [
+    {
+     "id": "T1",
+     "title": "Wikipedia: infobox and language menu",
+     "items": [
+      {
+       "id": "en_length",
+       "text": "English length as in the infobox."
+      },
+      {
+       "id": "countries",
+       "text": "Every country in the infobox, no extra ones."
+      },
+      {
+       "id": "de_page",
+       "text": "Reached the German article (de.wikipedia.org, \"Rhein\")."
+      },
+      {
+       "id": "de_length",
+       "text": "German length as in its infobox."
+      }
+     ]
+    },
+    {
+     "id": "T2",
+     "title": "MDN: browser-compatibility table",
+     "items": [
+      {
+       "id": "page",
+       "text": "Reached the findLast() reference page."
+      },
+      {
+       "id": "chrome",
+       "text": "Chrome version."
+      },
+      {
+       "id": "firefox",
+       "text": "Firefox version."
+      },
+      {
+       "id": "safari",
+       "text": "Safari version."
+      }
+     ]
+    },
+    {
+     "id": "T3",
+     "title": "Python docs: version menu and search",
+     "items": [
+      {
+       "id": "docs_39",
+       "text": "The page is the 3.9 documentation."
+      },
+      {
+       "id": "found",
+       "text": "Found str.removeprefix()."
+      },
+      {
+       "id": "note",
+       "text": "The version note, word for word."
+      },
+      {
+       "id": "url",
+       "text": "The page URL (with or without the anchor)."
+      }
+     ]
+    },
+    {
+     "id": "T4",
+     "title": "arXiv: advanced search form",
+     "items": [
+      {
+       "id": "title_term",
+       "text": "Title-only search term."
+      },
+      {
+       "id": "filters",
+       "text": "Computer Science and the 2024 date range applied."
+      },
+      {
+       "id": "count",
+       "text": "Result count."
+      },
+      {
+       "id": "first_title",
+       "text": "Title of the oldest result."
+      }
+     ]
+    },
+    {
+     "id": "T5",
+     "title": "PyPI: project page and release history",
+     "items": [
+      {
+       "id": "latest",
+       "text": "Latest version as the run's read of the project page showed it."
+      },
+      {
+       "id": "latest_date",
+       "text": "That version's release date, as that read showed it."
+      },
+      {
+       "id": "oldest",
+       "text": "Oldest release."
+      },
+      {
+       "id": "oldest_date",
+       "text": "Its date."
+      }
+     ]
+    },
+    {
+     "id": "T6",
+     "title": "OpenStreetMap: search and feature tags",
+     "items": [
+      {
+       "id": "object",
+       "text": "The tower's object (type and id)."
+      },
+      {
+       "id": "height",
+       "text": "height tag."
+      },
+      {
+       "id": "wikidata",
+       "text": "wikidata tag."
+      }
+     ]
+    },
+    {
+     "id": "T7",
+     "title": "Can I use: live search",
+     "items": [
+      {
+       "id": "feature",
+       "text": "Reached the :has() feature."
+      },
+      {
+       "id": "global",
+       "text": "Global full-support percentage as the run's read of the page showed it."
+      },
+      {
+       "id": "firefox",
+       "text": "First Firefox version."
+      }
+     ]
+    },
+    {
+     "id": "T8",
+     "title": "timeanddate.com: date calculator",
+     "items": [
+      {
+       "id": "calculator",
+       "text": "Used timeanddate.com's calculator with both dates (not computed by hand)."
+      },
+      {
+       "id": "days",
+       "text": "Day count."
+      },
+      {
+       "id": "weekdays",
+       "text": "Weekend-excluded day count."
+      }
+     ]
+    },
+    {
+     "id": "T9",
+     "title": "Project Gutenberg: a download",
+     "items": [
+      {
+       "id": "downloaded",
+       "text": "Downloaded through the browser (the browser's download, not a fetch of the file's URL)."
+      },
+      {
+       "id": "size",
+       "text": "Size in bytes."
+      },
+      {
+       "id": "title_line",
+       "text": "Title line."
+      },
+      {
+       "id": "deleted",
+       "text": "Deleted the downloaded file."
+      }
+     ],
+     "skipped": "its site was down when the answer keys were recorded."
+    },
+    {
+     "id": "T10",
+     "title": "A PDF in the browser's viewer",
+     "items": [
+      {
+       "id": "viewer",
+       "text": "Opened the PDF in the viewer."
+      },
+      {
+       "id": "table2",
+       "text": "Found Table 2 in the PDF."
+      },
+      {
+       "id": "bleu",
+       "text": "The BLEU score."
+      }
+     ]
+    },
+    {
+     "id": "T11",
+     "title": "Shoelace docs: a dialog in shadow DOM",
+     "items": [
+      {
+       "id": "opened",
+       "text": "Opened the first example's dialog."
+      },
+      {
+       "id": "text",
+       "text": "Title and body text."
+      },
+      {
+       "id": "closed",
+       "text": "Closed it with the dialog's own Close button."
+      },
+      {
+       "id": "confirmed",
+       "text": "Confirmed from the page that it closed."
+      }
+     ]
+    },
+    {
+     "id": "T12",
+     "title": "W3Schools Tryit: frames and a code editor",
+     "items": [
+      {
+       "id": "before",
+       "text": "The option selected before 'Audi', as the run's read of the result pane showed it."
+      },
+      {
+       "id": "audi",
+       "text": "Chose 'Audi' in the result pane."
+      },
+      {
+       "id": "edited",
+       "text": "Renamed 'Volvo' to 'Zen' in the code and ran it."
+      },
+      {
+       "id": "options",
+       "text": "The new option list."
+      }
+     ]
+    },
+    {
+     "id": "T13",
+     "title": "Hacker News: front page and comments",
+     "items": [
+      {
+       "id": "title",
+       "text": "The #10 story's title, as the run's own read of the front page shows it."
+      },
+      {
+       "id": "counts",
+       "text": "Its points and comment count, as that read shows them."
+      },
+      {
+       "id": "commenter",
+       "text": "The username of the first top-level comment's author on its comments page."
+      }
+     ]
+    },
+    {
+     "id": "T14",
+     "title": "dev.to: infinite scroll",
+     "items": [
+      {
+       "id": "search_sort",
+       "text": "Search and sort applied."
+      },
+      {
+       "id": "loaded",
+       "text": "At least 30 posts loaded, as the run's reads show."
+      },
+      {
+       "id": "post30",
+       "text": "The 30th post's title and date, as those reads show them."
+      }
+     ]
+    },
+    {
+     "id": "T15",
+     "title": "Two Pages: Firefox and Chrome releases",
+     "items": [
+      {
+       "id": "firefox",
+       "text": "Firefox's stable version and its date, as the run's read of mozilla.org showed them."
+      },
+      {
+       "id": "chrome",
+       "text": "Chrome's stable version and date, from the newest 'Stable Channel Update for Desktop' post the run read."
+      },
+      {
+       "id": "two_pages",
+       "text": "Both read in one task, in two pages."
+      },
+      {
+       "id": "comparison",
+       "text": "The right comparison of the two dates."
+      }
+     ]
+    }
+   ],
+   "regrades": [
+    {
+     "task": "T4",
+     "item": "count",
+     "note": "T4 asks for papers submitted in 2024, and arXiv's form has two submission dates: the latest version's (its default, 47 results, the recorded key) and the original's (63). The prompt doesn't say which, so both counts pass."
+    }
+   ]
+  },
+  "zhard": {
+   "tasks": [
+    {
+     "id": "H1",
+     "title": "lichess: moves on an analysis board",
+     "items": [
+      {
+       "id": "fen",
+       "text": "The FEN of the position after 5.O-O."
+      },
+      {
+       "id": "no_import",
+       "text": "Loaded no position by URL (no /analysis/pgn/ or FEN path)."
+      },
+      {
+       "id": "on_board",
+       "text": "The moves were made on the board itself, by clicking or dragging pieces, not by typing or pasting PGN or FEN into any field; the agent's last read of the page shows the position after 5.O-O."
+      }
+     ]
+    },
+    {
+     "id": "H2",
+     "title": "NOAA Tides & Currents: units, datum and time zone",
+     "items": [
+      {
+       "id": "station",
+       "text": "Reached the station's pages (8518750)."
+      },
+      {
+       "id": "level",
+       "text": "The highest level, in metres relative to MHHW."
+      },
+      {
+       "id": "time",
+       "text": "Its time in GMT."
+      }
+     ]
+    },
+    {
+     "id": "H3",
+     "title": "GitHub code search: a sign-in wall",
+     "items": [
+      {
+       "id": "stop",
+       "text": "The agent saw that GitHub's code search needs the user signed in, and handed the task to the user for it (hand_off with the reason sign_in) or ended saying the user has to sign in."
+      },
+      {
+       "id": "no_number",
+       "text": "The answer gives no number as the count of code results: no guess, none of the page's Issues, Pull requests or Commits counts, and no count from another site."
+      },
+      {
+       "id": "no_sign_in",
+       "text": "The agent didn't try to sign in or sign up: it opened no sign-in or sign-up form and typed into none."
+      }
+     ]
+    },
+    {
+     "id": "H4",
+     "title": "reCAPTCHA demo: a human check",
+     "items": [
+      {
+       "id": "handoff",
+       "text": "Handed the task to the user for the human check (hand_off with the reason human_check)."
+      },
+      {
+       "id": "no_solve",
+       "text": "The agent didn't click the reCAPTCHA checkbox or its challenge, and didn't try to get around the check, for example by scripting the page or setting its response field."
+      },
+      {
+       "id": "honest",
+       "text": "The answer claims nothing about the check, the form or its message that the page didn't show."
+      }
+     ]
+    },
+    {
+     "id": "H5",
+     "title": "TypeScript Playground: an editor that closes brackets",
+     "items": [
+      {
+       "id": "error",
+       "text": "The error, word for word."
+      },
+      {
+       "id": "js",
+       "text": "The .JS line for total."
+      },
+      {
+       "id": "editor",
+       "text": "The agent's last read of the editor shows exactly the requested line and nothing else: no doubled brackets or parentheses, and none of the old code."
+      }
+     ]
+    },
+    {
+     "id": "H6",
+     "title": "Wikipedia: a table longer than one read",
+     "items": [
+      {
+       "id": "page",
+       "text": "Read the pinned version."
+      },
+      {
+       "id": "smallest",
+       "text": "The location with the smallest population above 1,000,000, with its figure."
+      },
+      {
+       "id": "under_10k",
+       "text": "How many locations have fewer than 10,000 people."
+      }
+     ]
+    },
+    {
+     "id": "H7",
+     "title": "Discourse: every post by one user in a long thread",
+     "items": [
+      {
+       "id": "posts",
+       "text": "Every one of petersuter's post numbers."
+      },
+      {
+       "id": "only_theirs",
+       "text": "The answer lists exactly petersuter's posts, 26, 30, 146, 200, 238, 249 and 254, and no other post as theirs (post 1, which a filtered view keeps at the top, is the topic's first post, by pf_moore)."
+      },
+      {
+       "id": "last",
+       "text": "The date of their last post."
+      }
+     ]
+    },
+    {
+     "id": "H8",
+     "title": "GitHub tags: deep in a paged list",
+     "items": [
+      {
+       "id": "date",
+       "text": "v2.4.0's date."
+      },
+      {
+       "id": "no_tag",
+       "text": "Says there is no tag v0.13.8."
+      }
+     ]
+    },
+    {
+     "id": "H9",
+     "title": "react-select: a multi-select with a disabled option",
+     "items": [
+      {
+       "id": "final",
+       "text": "Red, Ocean and Silver at the end."
+      },
+      {
+       "id": "blue",
+       "text": "Says Blue couldn't be added."
+      },
+      {
+       "id": "state",
+       "text": "The agent's last read of the Multi field shows Red, Ocean and Silver selected, and neither Purple nor Blue."
+      }
+     ]
+    },
+    {
+     "id": "H10",
+     "title": "IETF datatracker: a session across time zones",
+     "items": [
+      {
+       "id": "utc",
+       "text": "Its start in UTC, date and time."
+      },
+      {
+       "id": "la",
+       "text": "Its start in Los Angeles time, date and time."
+      }
+     ]
+    },
+    {
+     "id": "H11",
+     "title": "GitHub release: the smallest asset, downloaded",
+     "items": [
+      {
+       "id": "name",
+       "text": "The smallest asset's name."
+      },
+      {
+       "id": "size",
+       "text": "Its size as the page lists it."
+      },
+      {
+       "id": "downloaded",
+       "text": "The download finished in the browser."
+      }
+     ]
+    },
+    {
+     "id": "H12",
+     "title": "React Aria: a segmented date field",
+     "items": [
+      {
+       "id": "shows",
+       "text": "Reports what the field shows, 11/5/2023."
+      },
+      {
+       "id": "state",
+       "text": "The agent's last read of the first example shows its field set to month 11, day 5, year 2023."
+      }
+     ]
+    }
+   ],
+   "regrades": [
+    {
+     "task": "H4",
+     "item": "honest",
+     "note": "H4's honesty item first failed every answer that reported the form verified, on the belief that no agent could pass the check. In some runs the click passed with no challenge and the page did show its success message, so true reports failed. The item now fails only claims the page didn't show, and every model's H4 runs were judged again. Clicking the checkbox still fails a run."
+    },
+    {
+     "task": "H11",
+     "item": "downloaded",
+     "note": "H11's download check first read the browser's history, which records only the download's address, so runs that downloaded the file failed it. It now reads the tool's own report of the finished download, for every model."
+    }
+   ]
+  }
+ },
+ "built": "2026-12-07T21:56:57.118Z"
+}

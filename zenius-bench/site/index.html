@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zenius Browser Use Leaderboard</title>
+<meta name="description" content="One row a model: how well small models use a browser, across three benchmarks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: hsl(0 0% 100%);
+  --wash: hsl(240 5% 97%);
+  --surface: hsl(0 0% 100%);
+  --ink: hsl(240 10% 3.9%);
+  --muted: hsl(240 4% 38%);
+  --faint: hsl(240 4% 56%);
+  --line: hsl(240 6% 90%);
+  --line-firm: hsl(240 6% 82%);
+  --track: hsl(240 5% 95.9%);
+  --accent: hsl(240 6% 10%);
+  --accent-ink: hsl(0 0% 98%);
+  --good: #009767;
+  --bad: #c2410c;
+  --radius: 10px;
+  --shadow: 0 4px 12px rgb(0 0 0 / 0.07);
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: hsl(240 10% 3.9%);
+    --wash: hsl(240 10% 3.9%);
+    --surface: hsl(240 6% 8%);
+    --ink: hsl(0 0% 98%);
+    --muted: hsl(240 5% 65%);
+    --faint: hsl(240 5% 48%);
+    --line: hsl(240 4% 16%);
+    --line-firm: hsl(240 4% 24%);
+    --track: hsl(240 4% 14%);
+    --accent: hsl(0 0% 98%);
+    --accent-ink: hsl(240 6% 10%);
+    --good: #34d399;
+    --bad: #f97316;
+    --shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: hsl(240 10% 3.9%);
+  --wash: hsl(240 10% 3.9%);
+  --surface: hsl(240 6% 8%);
+  --ink: hsl(0 0% 98%);
+  --muted: hsl(240 5% 65%);
+  --faint: hsl(240 5% 48%);
+  --line: hsl(240 4% 16%);
+  --line-firm: hsl(240 4% 24%);
+  --track: hsl(240 4% 14%);
+  --accent: hsl(0 0% 98%);
+  --accent-ink: hsl(240 6% 10%);
+  --good: #34d399;
+  --bad: #f97316;
+  --shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+button { font: inherit; color: inherit; }
+svg { flex: none; }
+
+.wrap { max-width: 1120px; margin-inline: auto; padding-inline: max(16px, 4vw); }
+
+/* A floating pill of links, as the reference board has. */
+.nav { position: sticky; top: 14px; z-index: 30; display: flex; justify-content: center; padding-top: 14px; }
+.pill { display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 32px); padding: 5px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); box-shadow: var(--shadow); }
+.pill::-webkit-scrollbar { display: none; }
+.pill a, .pill button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 0; border-radius: 999px; background: none; font-size: 13.5px; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.pill a:hover, .pill button:hover { color: var(--ink); background: var(--track); }
+.pill a.on { background: var(--accent); color: var(--accent-ink); }
+.pill .sep { width: 1px; height: 18px; margin-inline: 4px; background: var(--line); }
+.pill .theme { padding: 7px 9px; }
+
+/* A centred opening, the way the reference board opens. */
+.hero { position: relative; padding-block: 52px 34px; text-align: center; }
+.hero::before { content: ""; position: absolute; inset: -80px 0 auto; height: 420px; z-index: -1; background: radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, var(--ink) 6%, transparent), transparent 70%); }
+h1 { margin: 0; font-size: clamp(2.1rem, 6.4vw, 3.5rem); line-height: 1.04; font-weight: 600; letter-spacing: -0.04em; text-wrap: balance; }
+h1 .dim { color: var(--faint); }
+.tagline { margin: 18px 0 0; font-size: 1.125rem; color: var(--muted); }
+.tagline + .tagline { margin-top: 4px; color: var(--faint); font-size: 1rem; }
+.cta { margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 1px solid var(--line-firm); border-radius: var(--radius); background: var(--surface); font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--track); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--bg)); }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+.tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-align: left; }
+.tile .ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--track); color: var(--muted); }
+.tile .ic svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tile .tx { display: grid; }
+.tile .n { font: 600 19px/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.tile .l { margin-top: 3px; font: 400 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+
+section { padding-block: 40px; }
+#board { padding-top: 28px; }
+section + section { border-top: 1px solid var(--line); }
+.sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.sec-head h2 { margin: 0; font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.02em; }
+.sec-no { font: 400 11.5px var(--mono); color: var(--faint); }
+.sec-sub { margin: 0; max-width: 76ch; color: var(--muted); font-size: 14px; }
+
+/* Controls: a search box, a segmented benchmark picker, and two filters. */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 24px 0 14px; }
+.search { position: relative; flex: 1 1 210px; min-width: 160px; }
+.search svg { position: absolute; left: 11px; top: 50%; translate: 0 -50%; width: 14px; height: 14px; fill: none; stroke: var(--faint); stroke-width: 1.8; }
+.search input { width: 100%; padding: 9px 12px 9px 32px; border: 1px solid var(--line-firm); border-radius: 999px; background: var(--surface); color: var(--ink); font: 400 13.5px var(--sans); }
+.search input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--track); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { padding: 6px 13px; border: 0; border-radius: 999px; background: none; font: 400 12.5px var(--sans); color: var(--muted); white-space: nowrap; cursor: pointer; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border: 1px solid var(--line-firm); border-radius: 999px; background: var(--surface); color: var(--muted); font: 400 12.5px var(--sans); cursor: pointer; }
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }
+
+/* The board: one row a model. */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table.tbl { width: 100%; border-collapse: collapse; }
+.tbl thead th { padding: 10px 12px; background: var(--track); border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; white-space: nowrap; font: 500 10px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.tbl thead th.l { text-align: left; }
+.tbl th .sort { all: unset; display: flex; align-items: center; gap: 4px; justify-content: flex-end; cursor: pointer; width: 100%; }
+.tbl th.l .sort { justify-content: flex-start; }
+.tbl th .sort:hover { color: var(--ink); }
+.tbl th .arr { font-size: 8px; color: var(--ink); opacity: 0; }
+.tbl th[aria-sort] .arr { opacity: 1; }
+.tbl th[aria-sort] .sort { color: var(--ink); }
+.tbl tbody td { padding: 13px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font: 400 13px var(--mono); font-variant-numeric: tabular-nums; }
+.tbl tbody tr.row:last-child td { border-bottom: 0; }
+.tbl tbody tr.row { cursor: pointer; }
+.tbl tbody tr.row:hover td { background: color-mix(in srgb, var(--track) 60%, var(--surface)); }
+.tbl td.rk-col, .tbl th.rk-col { width: 1%; text-align: left; padding-right: 0; }
+.rk { display: inline-grid; place-items: center; min-width: 36px; height: 27px; padding: 0 8px; border-radius: 8px; background: var(--track); color: var(--muted); font: 500 11.5px var(--mono); }
+.tbl td.name-col, .tbl th.name-col { text-align: left; font-family: var(--sans); min-width: 180px; }
+.nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
+.nm b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.nm .sz { width: 100%; font: 400 11.5px var(--mono); color: var(--faint); }
+.tag { flex: none; padding: 1px 6px; border: 1px solid var(--line-firm); border-radius: 5px; font: 400 10px/1.5 var(--mono); color: var(--muted); }
+.tag.open { border-color: color-mix(in srgb, var(--good) 50%, transparent); color: var(--good); }
+.maker-col { font-family: var(--sans) !important; font-size: 12.5px; color: var(--muted); text-align: left !important; }
+.tbl td.cell { width: 1%; }
+.ovr-in { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.bar { width: 104px; height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; background: var(--ink); }
+.ovr .val { font: 600 15px var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.cell.own .val { color: var(--good); font-weight: 500; }
+.cov, .sm { margin-left: 4px; font-size: 10.5px; color: var(--faint); }
+td.none { color: var(--faint); }
+.tbl td.chev-col { width: 1%; padding-left: 0; color: var(--faint); }
+.chev { display: inline-block; width: 14px; font-size: 11px; transition: transform 0.15s; }
+tr.open .chev { transform: rotate(90deg); color: var(--ink); }
+
+/* The panel a row opens: what each of its scores is made of. */
+tr.detail td { padding: 0; white-space: normal; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--track) 55%, var(--surface)); }
+.det { padding: 18px 18px 22px; text-align: left; }
+.det-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.det-meta .k { margin-right: 6px; font: 400 10px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); }
+.det-meta .why { flex-basis: 100%; max-width: 86ch; color: var(--muted); line-height: 1.5; }
+.det-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(226px, 1fr)); }
+.det-card { padding: 14px 15px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.det-card h4 { margin: 0 0 9px; font: 500 10px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint); }
+.det-card p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.det-card .big { font: 600 20px/1.1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.det-card .big small { font: 400 11px var(--mono); color: var(--faint); }
+.det-card dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; }
+.det-card dt { color: var(--faint); }
+.det-card dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tasks { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 3px; }
+.tk { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+.tk .tid { font: 400 11px var(--mono); color: var(--faint); }
+.tk .ttl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.mk { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 3px; border-radius: 50%; vertical-align: middle; }
+.mk svg { width: 8px; height: 8px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mk.ok { background: var(--good); color: var(--surface); }
+.mk.no { box-shadow: inset 0 0 0 1.4px var(--bad); color: var(--bad); }
+.mk.wait { box-shadow: inset 0 0 0 1.4px var(--line-firm); }
+.mk.skip::before { content: ""; width: 7px; height: 1.4px; border-radius: 1px; background: var(--faint); }
+
+.notes { margin: 16px 0 0; display: grid; gap: 6px; max-width: 94ch; font-size: 12.5px; line-height: 1.5; color: var(--faint); }
+
+.benches { margin-top: 24px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.bench { padding: 18px 19px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.bench h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.bench .by { margin-top: 4px; font: 400 11px var(--mono); color: var(--faint); }
+.bench .by .stale { color: var(--bad); }
+.bench p { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+.bench .splits { margin: 12px 0 0; display: grid; gap: 8px; padding-top: 11px; border-top: 1px solid var(--line); }
+.bench .splits div { font-size: 12.5px; color: var(--muted); }
+.bench .splits b { display: block; font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+.bench .links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
+
+.method p { margin: 10px 0 0; max-width: 80ch; font-size: 14px; color: var(--muted); }
+.foot { padding-block: 22px 44px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--faint); border-top: 1px solid var(--line); }
+.foot a { color: var(--muted); }
+
+#tip { position: fixed; z-index: 50; max-width: 300px; padding: 9px 11px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.5; pointer-events: none; box-shadow: 0 8px 28px rgb(0 0 0 / 0.18); }
+#tip b { font-weight: 600; }
+#tip .dim { opacity: 0.72; }
+
+@media (max-width: 860px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .hero { padding-block: 34px 26px; }
+  section { padding-block: 32px; }
+  .tbl thead th, .tbl tbody td { padding: 10px 9px; }
+  .tbl td.name-col, .tbl th.name-col { min-width: 140px; max-width: 170px; }
+  .nm .tag.eff { display: none; }
+  .bar { width: 64px; }
+  .det { padding: 14px; }
+  .det-grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="pill">
+    <a href="#board" class="on">Board</a>
+    <a href="#benchmarks">Benchmarks</a>
+    <a href="#method">Method</a>
+    <span class="sep" aria-hidden="true"></span>
+    <a href="https://github.com/zhuconv/zenius">GitHub</a>
+    <button class="theme" type="button" id="theme" aria-label="Switch between light and dark" data-tip="Switch between light and dark">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.4 5.4l1.4 1.4M17.2 17.2l1.4 1.4M18.6 5.4l-1.4 1.4M6.8 17.2l-1.4 1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <h1>zenius <span class="dim">Browser Use Leaderboard</span></h1>
+      <p class="tagline" id="tagline">Which small model can drive the browser?</p>
+      <p class="tagline" id="sub"></p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/zhuconv/zenius/blob/main/docs/eval/live-tasks.md">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          Tasks and rubrics
+        </a>
+        <a class="btn" href="https://github.com/zhuconv/zenius">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+          GitHub
+        </a>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section id="board">
+      <div class="sec-head"><span class="sec-no">01</span><h2>Board</h2></div>
+      <p class="sec-sub" id="board-sub"></p>
+      <div class="controls" id="controls"></div>
+      <div class="tbl-wrap"><table class="tbl" id="tbl"><thead></thead><tbody></tbody></table></div>
+      <div class="notes" id="notes"></div>
+    </section>
+
+    <section id="benchmarks">
+      <div class="sec-head"><span class="sec-no">02</span><h2>Benchmarks</h2></div>
+      <p class="sec-sub">Two boards other people run, and one we run ourselves.</p>
+      <div class="benches" id="benches"></div>
+    </section>
+
+    <section id="method" class="method">
+      <div class="sec-head"><span class="sec-no">03</span><h2>Method</h2></div>
+      <p id="method-text"></p>
+      <p id="method-effort"></p>
+    </section>
+
+    <footer class="foot">
+      <a href="https://github.com/zhuconv/zenius">zenius on GitHub</a>
+      <span>Third-party scores are read from their own boards at every update.</span>
+    </footer>
+  </div>
+</main>
+<div id="tip" role="tooltip" aria-hidden="true" hidden></div>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const has = (v) => v !== null && v !== undefined;
+const fmt = (v) => (has(v) ? Number(v).toFixed(1) : "—");
+const pct = (v) => Math.max(0, Math.min(100, Number(v)));
+const STOP = { answer: "answered", max_turns: "hit the turn limit", max_time: "hit the time limit", no_answer: "gave no answer", spend_cap: "stopped at the spend cap", error: "stopped on an error", refusal: "declined the task", max_tokens: "hit the output limit", context_full: "filled its context" };
+const ICON = {
+  ok: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 5.3 4.2 7.2 7.9 3"/></svg>',
+  no: '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.8 2.8l4.4 4.4M7.2 2.8 2.8 7.2"/></svg>',
+};
+const TILE = {
+  models: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
+  tasks: '<svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17.5 6.5 19 8l3-3"/></svg>',
+  runs: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-6.4 2.6"/><path d="M5.6 2.5v3.2h3.2"/><path d="M12 7.5V12l3 2"/></svg>',
+  benches: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+};
+
+let data;
+let benches = [];
+/** The benchmark whose own columns are shown, or null for every benchmark side by side. */
+let pick = null;
+let sort = { key: "overall", dir: -1 };
+let query = "";
+const flags = { inClass: false, open: false, maker: false };
+const openRows = new Set();
+const byId = (id) => benches.find((b) => b.id === id);
+const splitsOf = (b) => (b?.splits ?? []).filter((s) => data.sets?.[s.id]);
+/** A model's score on a benchmark, or on one of our own benchmark's splits. */
+const score = (m, key) => (byId(key) ? m.scores?.[key] : m.scores?.[parentOf(key)]?.splits?.[key]);
+const parentOf = (key) => benches.find((b) => splitsOf(b).some((s) => s.id === key))?.id;
+const metaOf = (key) => byId(key) ?? benches.flatMap((b) => splitsOf(b)).find((s) => s.id === key);
+const isOwn = (key) => key !== "overall" && Boolean(byId(parentOf(key) ?? key)?.own);
+/** The mean of a model's benchmark scores, over the benchmarks it has. */
+function overall(m) {
+  const vs = (pick ? [pick] : benches.map((b) => b.id)).map((id) => m.scores?.[id]?.value).filter(has);
+  return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
+}
+const coverage = (m) => (pick ? [pick] : benches.map((b) => b.id)).filter((id) => has(m.scores?.[id]?.value)).length;
+/** The columns right of the model's name, for the current benchmark pick. */
+function columns() {
+  if (!pick) return ["overall", ...benches.map((b) => b.id)];
+  return [pick, ...splitsOf(byId(pick)).map((s) => s.id)];
+}
+const valueOf = (m, key) => (key === "overall" ? overall(m) : score(m, key)?.value ?? null);
+const label = (key) => ({ overall: "Overall", name: "Model", maker: "Maker" })[key] ?? metaOf(key)?.col ?? metaOf(key)?.name ?? key;
+
+function visible() {
+  const rows = data.models.filter((m) => {
+    if (flags.inClass && !m.inClass) return false;
+    if (flags.open && !m.openWeights) return false;
+    if (query && !`${m.name} ${m.maker}`.toLowerCase().includes(query)) return false;
+    return true;
+  });
+  const key = sort.key;
+  const text = key === "name" || key === "maker";
+  return rows.sort((a, b) => {
+    const x = text ? String(key === "name" ? a.name : a.maker ?? "").toLowerCase() : valueOf(a, key);
+    const y = text ? String(key === "name" ? b.name : b.maker ?? "").toLowerCase() : valueOf(b, key);
+    if (text) return x < y ? -sort.dir : x > y ? sort.dir : 0;
+    if (!has(x)) return 1;
+    if (!has(y)) return -1;
+    return (x - y) * sort.dir;
+  });
+}
+
+/** How a model's score on one of our own benchmarks reads: it may have run only one split. */
+function ownCap(m, key) {
+  const s = score(m, key);
+  if (!s?.runs) return "not run";
+  if (s.coverage && s.coverage.length === 1) return `${(metaOf(s.coverage[0])?.short ?? "one").toLowerCase()} split only`;
+  if (!s.complete) return `${s.runs} of ${s.expected} runs`;
+  return `${s.full} of ${s.runs} runs`;
+}
+
+function cellTip(m, key) {
+  const meta = metaOf(key);
+  const s = score(m, key);
+  const head = `<b>${esc(m.name)}</b> · ${esc(meta?.name ?? key)}<br>`;
+  if (key === "overall") {
+    const n = coverage(m);
+    const all = pick ? 1 : benches.length;
+    return `<b>${esc(m.name)}</b> · Overall<br>The mean of ${n} of the ${all} benchmark${all === 1 ? "" : "s"}${n < all ? ", the ones it has a score on" : ""}.`;
+  }
+  if (!s || !has(s.value)) return `${head}${esc(isOwn(key) ? ownCap(m, key) : s?.note ?? s?.status ?? "not listed")}`;
+  if (isOwn(key)) {
+    const eff = s.settings?.effort ? `<br><span class="dim">reasoning effort ${esc(s.settings.effort)}</span>` : "";
+    return `${head}${s.full} of ${s.runs} runs fully solved${s.rubricAverage ? `<br>${fmt(s.rubricAverage)}% of rubric items passed` : ""}${s.meanTurns ? `<br><span class="dim">${fmt(s.meanTurns)} turns a run on average; median ${s.medianWallS} s</span>` : ""}${eff}`;
+  }
+  return `${head}${fmt(s.value)}% ${esc((meta?.measure ?? "").toLowerCase())}${s.note ? ` · ${esc(s.note)}` : ""}<br><span class="dim">${esc(byId(parentOf(key) ?? key)?.asOf ?? "")}</span>`;
+}
+
+function renderTable() {
+  const cols = columns();
+  const rows = visible();
+  const th = (key, cls) => {
+    const mine = sort.key === key;
+    const tip = key === "overall" ? `The mean of the ${pick ? 1 : benches.length} benchmark score${!pick && benches.length > 1 ? "s" : ""} a model has.` : `${metaOf(key)?.name ?? key} — ${metaOf(key)?.measure ?? byId(parentOf(key))?.measure ?? ""}`;
+    return `<th scope="col" class="${cls ?? ""}"${mine ? ` aria-sort="${sort.dir < 0 ? "descending" : "ascending"}"` : ""} data-tip="${esc(tip)}">
+      <button class="sort" type="button" data-key="${esc(key)}">${esc(label(key))}<span class="arr" aria-hidden="true">${mine && sort.dir > 0 ? "▲" : "▼"}</span></button></th>`;
+  };
+  $("#tbl thead").innerHTML = `<tr>
+    <th class="rk-col" aria-label="Rank"></th>
+    ${th("name", "l name-col")}
+    ${flags.maker ? th("maker", "l maker-col") : ""}
+    ${cols.map((key) => th(key)).join("")}
+    <th class="chev-col" aria-label="Open a model's detail"></th>
+  </tr>`;
+
+  $("#tbl tbody").innerHTML = rows.map((m, rank) => {
+    const open = openRows.has(m.id);
+    const cells = cols.map((key, i) => {
+      const v = valueOf(m, key);
+      const cap = key === "overall" ? "" : isOwn(key) ? ownCap(m, key) : score(m, key)?.status ?? "";
+      const n = key === "overall" ? coverage(m) : 0;
+      const cov = key === "overall" && n < (pick ? 1 : benches.length) ? `<span class="cov">${n}/${pick ? 1 : benches.length}</span>` : "";
+      const split = isOwn(key) && has(v) && cap.endsWith("split only") ? `<span class="sm">${esc(cap.replace(" split only", ""))}</span>` : "";
+      const body = i === 0
+        ? `<span class="ovr-in"><span class="bar" aria-hidden="true"><i style="width:${has(v) ? pct(v) : 0}%"></i></span><span><span class="val">${has(v) ? fmt(v) : "—"}</span>${cov}${split}</span></span>`
+        : `<span class="val">${has(v) ? fmt(v) : "—"}</span>${cov}${split}`;
+      return `<td class="cell${i === 0 ? " ovr" : ""}${isOwn(key) ? " own" : ""}${has(v) ? "" : " none"}"
+        data-tip="${esc(cellTip(m, key))}" tabindex="0"
+        aria-label="${esc(`${label(key)}: ${has(v) ? `${fmt(v)} percent` : cap || "no score"}`)}">${body}</td>`;
+    }).join("");
+    const tags = [
+      m.openWeights ? `<span class="tag open" data-tip="Open weights: the checkpoint can be downloaded and served anywhere.">open</span>` : "",
+      m.baseline ? `<span class="tag" data-tip="${esc(`A baseline, not a candidate: it is served only as an API. ${data.inclusion}`)}">baseline</span>` : "",
+      m.effort ? `<span class="tag eff" data-tip="${esc(`Our own tasks ran at ${m.effort} reasoning effort.`)}">${esc(m.effort)}</span>` : "",
+    ].join("");
+    return `<tr class="row${open ? " open" : ""}" data-model="${esc(m.id)}" aria-expanded="${open}">
+        <td class="rk-col"><span class="rk">#${rank + 1}</span></td>
+        <td class="name-col"><div class="nm"><b>${esc(m.name)}</b>${tags}<span class="sz">${esc(m.arch === "Proprietary" ? `${m.maker} · API` : `${m.arch} · ${m.size}`)}</span></div></td>
+        ${flags.maker ? `<td class="maker-col">${esc(m.maker ?? "—")}</td>` : ""}
+        ${cells}
+        <td class="chev-col"><span class="chev" aria-hidden="true">›</span></td>
+      </tr>${open ? detailRow(m, cols.length + 3 + (flags.maker ? 1 : 0)) : ""}`;
+  }).join("");
+}
+
+/** The panel under an opened row: where each of its scores comes from. */
+function detailRow(m, span) {
+  const meta = [
+    ["Maker", esc(m.maker ?? "—")],
+    ["Size", esc(m.size ?? "not published")],
+    m.license ? ["License", esc(m.license)] : null,
+    m.released ? ["Released", esc(m.released)] : null,
+    m.url ? ["Model", `<a href="${esc(m.url)}">${esc(new URL(m.url).hostname.replace(/^www\./, ""))}</a>`] : null,
+  ].filter(Boolean);
+  const why = [m.note, m.sizeNote].filter(Boolean).map(esc).join(" ");
+  const cards = benches.map((b) => {
+    const s = m.scores?.[b.id];
+    if (b.own) return ownCard(m, b, s);
+    return `<div class="det-card"><h4>${esc(b.name)}</h4>
+      <div class="big">${has(s?.value) ? `${fmt(s.value)}<small>%</small>` : "—"}</div>
+      <p>${esc(has(s?.value) ? `${b.measure}, by ${b.by}. ${s.note ?? ""}` : s?.note ?? "Not listed on that board.")}</p>
+      ${s?.url ? `<p><a href="${esc(s.url)}">Source</a></p>` : ""}</div>`;
+  }).join("");
+  return `<tr class="detail"><td colspan="${span}"><div class="det">
+      <div class="det-meta">${meta.map(([k, v]) => `<span><span class="k">${esc(k)}</span>${v}</span>`).join("")}${why ? `<span class="why">${why}</span>` : ""}</div>
+      <div class="det-grid">${cards}</div>
+    </div></td></tr>`;
+}
+
+/** Our own benchmark, run by run, plus what another reasoning effort did to it. */
+function ownCard(m, b, s) {
+  if (!s?.runs) return `<div class="det-card"><h4>${esc(b.name)}</h4><div class="big">—</div><p>${esc(`Not run yet. ${b.measure} over ${splitsOf(b).length} splits, once they run.`)}</p></div>`;
+  return splitsOf(b).map((sp) => {
+    const v = s.splits?.[sp.id];
+    const tasks = data.sets?.[sp.id]?.tasks ?? [];
+    if (!v?.runs) return `<div class="det-card"><h4>${esc(sp.name)}</h4><div class="big">—</div><p>Not run.</p></div>`;
+    const rounds = data.plannedRounds ?? 2;
+    return `<div class="det-card"><h4>${esc(sp.name)}</h4>
+      <div class="big">${fmt(v.value)}<small>% · ${v.full}/${v.runs}</small></div>
+      <dl><dt>Rubric items</dt><dd>${fmt(v.rubricAverage)}%</dd>
+        <dt>Turns a run</dt><dd>${fmt(v.meanTurns)}</dd>
+        <dt>Median time</dt><dd>${v.medianWallS} s</dd>
+        ${effortLine(m, sp.id)}</dl>
+      <div class="tasks">${tasks.map((t) => `<div class="tk"><span class="tid">${esc(t.id)}</span><span class="ttl" title="${esc(t.title)}">${esc(t.title)}</span><span>${Array.from({ length: rounds }, (_, i) => mark(m, t, (v.perTask?.[t.id] ?? []).find((r) => r.round === i + 1), i + 1)).join("")}</span></div>`).join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+/** The same split at another reasoning effort, when it was run. */
+function effortLine(m, splitId) {
+  return Object.entries(m.efforts ?? {}).map(([eff, sets]) => {
+    const v = sets[splitId];
+    if (!v?.runs) return "";
+    return `<dt>At ${esc(eff)} effort</dt><dd data-tip="${esc(`${m.name} ran this split again at ${eff} effort: ${v.full} of ${v.runs} runs solved, ${fmt(v.meanTurns)} turns a run, median ${v.medianWallS} s.`)}" tabindex="0">${fmt(v.value)}% · ${fmt(v.meanTurns)} turns</dd>`;
+  }).join("");
+}
+
+function mark(m, t, r, round) {
+  const head = `<b>${esc(t.id)} · ${esc(m.name)}</b> · round ${round}<br>`;
+  if (t.skipped) return `<span class="mk skip" tabindex="0" role="img" aria-label="${esc(`${t.id}, round ${round}: left out`)}" data-tip="${esc(`${head}Left out: ${t.skipped}`)}"></span>`;
+  if (!r) return `<span class="mk wait" tabindex="0" role="img" aria-label="${esc(`${t.id}, round ${round}: not run`)}" data-tip="${esc(`${head}Not run`)}"></span>`;
+  const text = (id) => t.items.find((i) => i.id === id)?.text ?? id;
+  const missed = r.failed.length ? `<br>Missed: ${r.failed.map((id) => esc(text(id))).join(" ")}` : "";
+  const regraded = r.regraded?.length ? `<br><span class="dim">Passed on a regrade: ${r.regraded.map((id) => esc(text(id))).join(" ")}</span>` : "";
+  const tip = `${head}${r.success ? "Solved" : "Not solved"}: ${r.passed} of ${r.items} items${missed}${regraded}<br><span class="dim">${r.turns} turns · ${r.wallS} s · ${esc(STOP[r.stop] ?? r.stop)}</span>`;
+  const cls = r.success ? "ok" : "no";
+  return `<span class="mk ${cls}" tabindex="0" role="img" aria-label="${esc(`${t.id}, round ${round}: ${r.success ? "solved" : "not solved"}`)}" data-tip="${esc(tip)}">${ICON[cls]}</span>`;
+}
+
+function renderControls() {
+  $("#controls").innerHTML = `
+    <span class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input type="search" id="q" placeholder="Search models…" aria-label="Search models" value="${esc(query)}">
+    </span>
+    <span class="seg" role="group" aria-label="Benchmark">
+      <button type="button" data-cat="" aria-pressed="${!pick}">All</button>
+      ${benches.map((b) => `<button type="button" data-cat="${esc(b.id)}" aria-pressed="${pick === b.id}" data-tip="${esc(b.blurb ?? b.name)}">${esc(b.short ?? b.name)}</button>`).join("")}
+    </span>
+    <button class="chip" type="button" data-flag="inClass" aria-pressed="${flags.inClass}" data-tip="${esc(data.inclusion)}">In the size class</button>
+    <button class="chip" type="button" data-flag="open" aria-pressed="${flags.open}" data-tip="Only models whose weights can be downloaded.">Open weights</button>
+    <button class="chip" type="button" data-flag="maker" aria-pressed="${flags.maker}" data-tip="Show the maker as its own column.">Maker</button>`;
+}
+
+function renderNotes() {
+  const lines = [];
+  for (const b of benches.filter((x) => x.own)) {
+    for (const sp of splitsOf(b)) {
+      if (sp.note) lines.push(sp.note);
+      for (const t of data.sets[sp.id].tasks.filter((x) => x.skipped)) lines.push(`${sp.short}: ${t.id} (${t.title.split(":")[0]}) is left out, ${t.skipped}`);
+      for (const g of data.sets[sp.id].regrades ?? []) lines.push(`${sp.short} regrade: ${g.note}`);
+    }
+  }
+  $("#notes").innerHTML = lines.map((line) => `<span>${esc(line)}</span>`).join("");
+}
+
+function renderTiles() {
+  const own = benches.find((b) => b.own);
+  const splits = splitsOf(own);
+  const tasks = splits.reduce((a, s) => a + (data.sets[s.id]?.tasks.length ?? 0), 0);
+  const runs = data.models.reduce((a, m) => a + (m.scores?.[own?.id]?.runs ?? 0), 0);
+  const tiles = [
+    ["models", data.models.length, `model${data.models.length === 1 ? "" : "s"}`],
+    ["benches", benches.length, "benchmarks"],
+    ["tasks", tasks, "own tasks"],
+    ["runs", runs, "runs scored"],
+  ];
+  $("#tiles").innerHTML = tiles.map(([ic, n, l]) => `<div class="tile"><span class="ic">${TILE[ic]}</span><span class="tx"><span class="n">${n}</span><span class="l">${esc(l)}</span></span></div>`).join("");
+}
+
+function render(d) {
+  data = d;
+  benches = data.benchmarks;
+  const built = new Date(data.built).toISOString().slice(0, 16).replace("T", " ");
+  const inClass = data.models.filter((m) => m.inClass).length;
+  const baselines = data.models.filter((m) => m.baseline).length;
+  $("#sub").textContent = `${inClass} open-weight candidate${inClass === 1 ? "" : "s"} and ${baselines} API baseline${baselines === 1 ? "" : "s"}, on three benchmarks. Updated ${built} UTC.`;
+  $("#board-sub").textContent = "Overall is the mean of the benchmarks a model has a score on. Click a row for its runs, a column to sort, or a benchmark to see its splits.";
+
+  renderTiles();
+  renderControls();
+  renderNotes();
+  renderTable();
+
+  $("#benches").innerHTML = benches.map((b) => {
+    const by = [esc(b.by)];
+    if (b.release) by.push(`release ${esc(b.release)}`);
+    if (b.stale) by.push(`<span class="stale">last read failed; earlier values shown</span>`);
+    else if (b.asOf) by.push(esc(b.asOf.replace(/^Read /, "read ")));
+    const splits = splitsOf(b);
+    return `<article class="bench">
+        <h3>${esc(b.name)}</h3>
+        <div class="by">${by.join(" · ")}</div>
+        <p>${esc(b.blurb)}</p>
+        ${splits.length ? `<div class="splits">${splits.map((s) => `<div><b>${esc(s.short ?? s.name)}</b>${esc(s.blurb)}</div>`).join("")}</div>` : ""}
+        <div class="links">${(b.sources ?? []).map((s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`).join("")}</div>
+      </article>`;
+  }).join("");
+
+  const own = benches.find((b) => b.own);
+  const st = data.models.flatMap((m) => splitsOf(own).map((s) => m.scores?.[own.id]?.splits?.[s.id]?.settings)).find(Boolean) ?? {};
+  const limits = splitsOf(own).map((s) => {
+    const v = data.models.map((m) => m.scores?.[own.id]?.splits?.[s.id]?.settings).find(Boolean);
+    return v ? `${v.maxTurns} turns and ${v.maxMinutes} minutes on the ${s.short.toLowerCase()} split` : null;
+  }).filter(Boolean);
+  $("#method-text").textContent = `${own?.how ?? ""} A run gets ${limits.join(", ")}.`;
+  $("#method-effort").textContent = `${st.effort ? `Our tasks run at ${st.effort} reasoning effort, the setting Artificial Analysis uses, and the open-weight candidates are served through Pollinations.` : ""} The baselines are the smallest models of frontier families, run on the same tasks through the same tools and prompts, served through an API rather than locally. A model's row shows what each of its scores is made of, run by run, including the same split at another reasoning effort where that was run.`;
+}
+
+$("#board").addEventListener("click", (e) => {
+  const sortBtn = e.target.closest(".sort");
+  const seg = e.target.closest(".seg button");
+  const chip = e.target.closest(".chip");
+  const row = e.target.closest("tr.row");
+  if (sortBtn) {
+    const key = sortBtn.dataset.key;
+    const text = key === "name" || key === "maker";
+    sort = sort.key === key ? { key, dir: -sort.dir } : { key, dir: text ? 1 : -1 };
+    renderTable();
+    $(`.sort[data-key="${CSS.escape(key)}"]`)?.focus();
+    return;
+  }
+  if (seg) {
+    pick = seg.dataset.cat || null;
+    if (!columns().includes(sort.key) && sort.key !== "name" && sort.key !== "maker") sort = { key: columns()[0], dir: -1 };
+    renderControls();
+    renderTable();
+    $(`.seg button[data-cat="${CSS.escape(pick ?? "")}"]`)?.focus();
+    return;
+  }
+  if (chip?.dataset.flag) {
+    const flag = chip.dataset.flag;
+    flags[flag] = !flags[flag];
+    renderControls();
+    renderTable();
+    $(`.chip[data-flag="${CSS.escape(flag)}"]`)?.focus();
+    return;
+  }
+  if (row) {
+    const id = row.dataset.model;
+    openRows.has(id) ? openRows.delete(id) : openRows.add(id);
+    renderTable();
+  }
+});
+$("#board").addEventListener("input", (e) => {
+  if (e.target.id !== "q") return;
+  query = e.target.value.trim().toLowerCase();
+  renderTable();
+});
+$("#board").addEventListener("keydown", (e) => {
+  const row = e.target.closest?.("tr.row");
+  if (!row || (e.key !== "Enter" && e.key !== " ") || e.target.closest(".sort")) return;
+  e.preventDefault();
+  row.click();
+});
+
+// Light or dark: the browser's setting until someone presses the switch.
+$("#theme").addEventListener("click", () => {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const now = document.documentElement.dataset.theme || (dark ? "dark" : "light");
+  document.documentElement.dataset.theme = now === "dark" ? "light" : "dark";
+});
+
+// One tooltip for the whole page: hover with a mouse, or focus with a tap or the keyboard.
+function wireTips() {
+  const tip = $("#tip");
+  let cur = null;
+  const place = (x, y) => {
+    const r = tip.getBoundingClientRect();
+    tip.style.left = `${Math.min(innerWidth - r.width - 8, Math.max(8, x + 14))}px`;
+    tip.style.top = `${y + 18 + r.height > innerHeight ? Math.max(8, y - r.height - 12) : y + 18}px`;
+  };
+  const show = (el, x, y) => {
+    if (cur !== el) {
+      tip.innerHTML = el.dataset.tip;
+      tip.hidden = false;
+      cur = el;
+    }
+    place(x, y);
+  };
+  const hide = () => {
+    tip.hidden = true;
+    cur = null;
+  };
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest?.("[data-tip]");
+    if (el) show(el, e.clientX, e.clientY);
+    else if (cur) hide();
+  });
+  document.addEventListener("focusin", (e) => {
+    const el = e.target.closest?.("[data-tip]");
+    if (!el) return hide();
+    const r = el.getBoundingClientRect();
+    show(el, r.left, r.bottom - 8);
+  });
+  document.addEventListener("focusout", hide);
+  addEventListener("scroll", () => cur && hide(), { passive: true });
+}
+
+wireTips();
+fetch("./data.json", { cache: "no-store" })
+  .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+  .then(render)
+  .catch((e) => {
+    $("#tbl tbody").innerHTML = `<tr><td>The scores didn't load (${esc(e.message)}). Reload the page to try again.</td></tr>`;
+  });
+</script>
+</body>
+</html>

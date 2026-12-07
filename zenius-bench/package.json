@@ -1,0 +1,8 @@
+{
+  "name": "zenius-bench",
+  "description": "A small-model bench on zenius's MCP tools",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.12.0"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "title": "zenius Browser Use Leaderboard",
+  "phase": "Phase 1",
+  "inclusion": "Dense models up to 30B and MoE models up to 35B-A3B qualify. The two baselines are the smallest models of frontier families, run on the same tasks for scale.",
+  "benchmarks": [
+    {
+      "id": "zen",
+      "own": true,
+      "name": "zenius Tasks",
+      "short": "zenius",
+      "col": "zenius Tasks",
+      "by": "This board",
+      "measure": "Runs fully solved",
+      "rounds": 2,
+      "blurb": "26 tasks on live public sites, driven through zenius's own MCP tools. A run counts only when every rubric item passes.",
+      "how": "The model drives zenius through its 19 MCP tools (open, read_page, click, fill, select, scroll, evaluate, finish and the rest) in a fresh headless dev Zen with no account signed in, from a one-line system prompt plus zenius's own MCP instructions. A run counts only when every rubric item passes: fixed answers are checked by script against keys recorded on 2026-11-21, the pages a task must reach against the run's tool log, and live values by a blind judge, Claude Opus 5.5 at xhigh, from the run's own page reads. Every task runs twice, and the two splits pool into one score: runs fully solved, out of runs made.",
+      "splits": [
+        {
+          "id": "zlive",
+          "name": "Easy split",
+          "short": "Easy",
+          "col": "Easy",
+          "blurb": "14 read-only lookups: Wikipedia, MDN, arXiv, OpenStreetMap, a PDF in the viewer, a shadow-DOM dialog, an editor in an iframe, an infinite scroll.",
+          "note": "Claude Opus 5.5 solved all 28 easy runs on 2026-11-21, but through Claude Code and zenius's script API rather than these MCP tools, so that result is not on the board: a different agent and interface.",
+          "sources": [
+            {
+              "label": "Tasks and rubrics",
+              "url": "https://github.com/zhuconv/zenius/blob/main/docs/eval/live-tasks.md"
+            }
+          ]
+        },
+        {
+          "id": "zhard",
+          "name": "Hard split",
+          "short": "Hard",
+          "col": "Hard",
+          "blurb": "12 tasks from where agents struggled in zenius's history: a chess board with no element per square, a 324-post thread, a sign-in wall and a CAPTCHA.",
+          "note": "Claude Opus 5.5 ran the hard split through the same tools and prompts on 2026-12-07 and solved all 24 runs. It is not a row: this board lists small models."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Tasks and rubrics",
+          "url": "https://github.com/zhuconv/zenius/blob/main/docs/eval/live-tasks.md"
+        }
+      ]
+    },
+    {
+      "id": "aa",
+      "name": "AutomationBench-AA",
+      "by": "Artificial Analysis",
+      "measure": "Objectives met",
+      "what": "Multi-app business tasks carried out through REST API calls across SaaS tools: 657 private tasks, each run once, with a 50-turn cap.",
+      "how": "Each task scores the share of its objectives met; a guardrail violation zeroes the task. Artificial Analysis runs every model in the same harness.",
+      "frontier": {
+        "value": 79.3,
+        "label": "Gemini 4 Neon (Xhigh)",
+        "note": "Top of the board."
+      },
+      "asOf": "Read from artificialanalysis.ai at each build",
+      "sources": [
+        {
+          "label": "Leaderboard",
+          "url": "https://artificialanalysis.ai/evaluations/automationbench-aa"
+        }
+      ],
+      "short": "AutomationBench",
+      "blurb": "657 private business tasks across SaaS apps, done through their APIs, on Zapier's AutomationBench. A task scores the share of its objectives met, and breaking its rules zeroes it.",
+      "col": "AutomationBench-AA"
+    },
+    {
+      "id": "lb",
+      "name": "LiveBench 2.0 Browser",
+      "by": "LiveBench",
+      "measure": "Task score",
+      "what": "Multi-step tasks in working web applications, from a private task set that the LiveBench team runs on every model itself, at the model's highest supported effort.",
+      "how": "The model works from screenshots in a real browser, so a model that can't take screenshots scores 0. The score is the share of tasks passed, from a single run.",
+      "frontier": {
+        "value": 95.6,
+        "label": "Gemini 4 Neon",
+        "note": "Top Browser Use score in LiveBench's latest release."
+      },
+      "asOf": "Read from livebench.ai's data at each build",
+      "sources": [
+        {
+          "label": "Leaderboard",
+          "url": "https://livebench.ai/"
+        },
+        {
+          "label": "Data",
+          "url": "https://livebench.ai/data/20261106/table.csv"
+        }
+      ],
+      "short": "LiveBench",
+      "blurb": "Multi-step tasks in real web apps, run by the LiveBench team at each model's highest effort. The model acts from screenshots, so a text-only model scores 0.",
+      "col": "LiveBench Browser"
+    }
+  ],
+  "models": [
+    {
+      "id": "qwen/qwen4-35b-a3b",
+      "name": "Qwen4-35B-A3B",
+      "maker": "Qwen",
+      "arch": "MoE",
+      "size": "35B total, 3B active",
+      "sizeNote": "The checkpoint holds 56.8B parameters, vision encoder included (Hugging Face).",
+      "released": "2026-12-04",
+      "license": "Apache-2.0",
+      "openWeights": true,
+      "inClass": true,
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "scores": {
+        "aa": {
+          "value": 57.9,
+          "note": "Xhigh reasoning",
+          "url": "https://artificialanalysis.ai/models/qwen4-35b-a3b"
+        },
+        "lb": {
+          "value": 49.9,
+          "note": "LiveBench release 2026-11-06",
+          "url": "https://livebench.ai/"
+        }
+      },
+      "aaSlug": "qwen4-35b-a3b",
+      "livebenchId": "qwen4-35b-a3b"
+    },
+    {
+      "id": "qwen/qwen3.8-27b",
+      "name": "Qwen3.8-27B",
+      "maker": "Qwen",
+      "arch": "Dense",
+      "size": "27B",
+      "sizeNote": "27.8B parameters in the checkpoint, vision encoder included (Hugging Face).",
+      "released": "2026-08-14",
+      "license": "Apache-2.0",
+      "openWeights": true,
+      "inClass": true,
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "scores": {
+        "aa": {
+          "value": 48.2,
+          "note": "Xhigh reasoning",
+          "url": "https://artificialanalysis.ai/models/qwen3-8-27b"
+        },
+        "lb": {
+          "value": 24.2,
+          "note": "LiveBench release 2026-11-06",
+          "url": "https://livebench.ai/"
+        }
+      },
+      "aaSlug": "qwen3-8-27b",
+      "livebenchId": "qwen3.8-27b"
+    },
+    {
+      "id": "anthropic/claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "maker": "Anthropic",
+      "arch": "Proprietary",
+      "size": "Not published",
+      "baseline": true,
+      "inClass": false,
+      "note": "A baseline: the smallest model of a frontier family, run on the same tasks through the same MCP tools.",
+      "url": "https://www.anthropic.com/claude",
+      "scores": {},
+      "aaSlug": "claude-haiku-5-5",
+      "livebenchId": "claude-haiku-5.5"
+    },
+    {
+      "id": "openai/gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "maker": "OpenAI",
+      "arch": "Proprietary",
+      "size": "Not published",
+      "baseline": true,
+      "inClass": false,
+      "note": "A baseline: the small model of a frontier family, run on the same tasks through the same MCP tools.",
+      "url": "https://artificialanalysis.ai/models/gpt-6-luna",
+      "scores": {},
+      "aaSlug": "gpt-6-luna",
+      "livebenchId": "gpt-6-luna"
+    }
+  ],
+  "plannedRounds": 2
+}

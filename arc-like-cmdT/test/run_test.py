@@ -168,6 +168,7 @@ async function quiesce() {
 }
 // Clear the URL bar the way a person would: select all, Backspace.
 async function clearUrlbar() {
+  if (u.searchMode) u.searchMode = null;
   await quiesce();
   u.focus();
   await waitFor(() => u.focused, "URL bar focus");
@@ -245,6 +246,9 @@ const visits = n => Array.from({ length: n }, (_, k) => ({
 await PlacesUtils.history.insertMany([
   { url: "https://www.reddit.com/", title: "Reddit", visits: visits(10) },
   { url: "https://www.reddit.com/r/zen_browser/", title: "r/zen_browser", visits: visits(5) },
+  // Ordinary result navigation needs a host outside Zen's site-search list.
+  { url: "https://example.test/", title: "Example", visits: visits(10) },
+  { url: "https://example.test/guide", title: "Example guide", visits: visits(5) },
   { url: "https://github.com/", title: "GitHub", visits: visits(10) },
   { url: "https://github.com/zen-browser/desktop", title: "zen-browser/desktop", visits: visits(5) },
 ]);
@@ -358,7 +362,7 @@ def path_completion_on_another_site(m, shots):
 @test
 def second_tab_moves_into_results(m, shots):
     s = m.run(
-        'await typeAndWaitValue("red", "reddit.com/"); press("Tab"); await settle();'
+        'await typeAndWaitValue("exa", "example.test/"); press("Tab"); await settle();'
         'press("Tab"); await settle(); return snap();'
     )
     return [("Tab after accepting selects the next row", s["selectedRow"] == 1, s)]
@@ -409,7 +413,7 @@ def escape_restores_icon(m, shots):
 def pref_tab_accepts_off(m, shots):
     s = m.run(
         'Services.prefs.setBoolPref("uc.tab-autofill.tab-accepts", false);'
-        'try { await typeAndWaitValue("red", "reddit.com/"); press("Tab"); await settle(); return snap(); }'
+        'try { await typeAndWaitValue("exa", "example.test/"); press("Tab"); await settle(); return snap(); }'
         'finally { Services.prefs.clearUserPref("uc.tab-autofill.tab-accepts"); }'
     )
     return [("with the pref off, Tab moves to the next row", s["selectedRow"] == 1, s)]
@@ -443,7 +447,7 @@ def pref_favicon_off(m, shots):
 @test
 def unload_restores_everything(m, shots):
     s = m.run(
-        'await typeAndWaitValue("red", "reddit.com/"); const before = snap();'
+        'await typeAndWaitValue("exa", "example.test/"); const before = snap();'
         'window[Symbol.for("arc-like-cmdT")].destroy(); await settle(); const after = snap();'
         'press("Tab"); await settle(); const tab = snap();'
         'return { before, after, tab, ownSetter: Object.hasOwn(u, "setResultForCurrentValue"),'
@@ -466,6 +470,31 @@ def loads_again_after_unload(m, shots):
     return [
         ("script loads again", loaded, loaded),
         ("Tab accepts after loading twice", s["sel"] == [11, 11] and s["selectedRow"] == 0, s),
+    ]
+
+
+@test
+def second_tab_on_searchable_site_follows_zen(m, shots):
+    # Zen can use Tab for site search on reddit.com. Compare with the same
+    # build without the mod, accepting the completion with Right first.
+    def follow_up(key):
+        return m.run(
+            'await typeAndWaitValue("red", "reddit.com/"); press(arguments[0]); await settle();'
+            'const accepted = snap(); press("Tab"); await settle();'
+            'return { accepted, mode: u.searchMode?.zenSiteSearch ?? null, row: u.view.selectedRowIndex, value: u.value };',
+            key,
+        )
+
+    actual = follow_up("Tab")
+    m.run('window[Symbol.for("arc-like-cmdT")].destroy();')
+    try:
+        native = follow_up("ArrowRight")
+    finally:
+        m.run(LOAD_JS, SCRIPT_URL)
+    return [
+        ("first Tab accepts the site", actual["accepted"]["value"] == "reddit.com/" and actual["accepted"]["sel"] == [11, 11], actual),
+        ("second Tab follows Zen on a searchable site",
+         all(actual[k] == native[k] for k in ("mode", "row", "value")), [actual, native]),
     ]
 
 

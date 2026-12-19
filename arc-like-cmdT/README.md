@@ -12,8 +12,8 @@ When the URL bar completes a site inline, press **Tab** to accept it and keep ty
 
 Everything else stays as Zen does it:
 
-- With no completion on screen, Tab moves through the results.
-- After accepting, the next Tab moves into the results.
+- With no pending completion, including just after you accepted one, Tab normally moves through the results.
+- When Zen offers site search, Tab starts that search instead. For example, after accepting `reddit.com/`, another Tab in Zen 1.27.1b starts a Reddit search.
 - Shift+Tab, the arrow keys and Enter are unchanged, and Tab in an empty URL bar still opens Zen's commands.
 - When you pick a result with the arrow keys, the icon shows that result's favicon. Searches keep the glass.
 
@@ -55,7 +55,7 @@ python3 test/run_test.py            # headless
 python3 test/run_test.py --headful  # watch it in a window
 ```
 
-Run it after a Zen update to check that the mod still works. Last passing run: Zen 1.24.2b (Firefox 160).
+Run it after a Zen update to check that the mod still works. The test uses `example.test` for ordinary result navigation and compares Tab on Reddit with the same browser after unloading the mod.
 
 ## Self-check
 

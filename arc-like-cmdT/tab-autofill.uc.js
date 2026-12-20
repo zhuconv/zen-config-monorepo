@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name           Zen Tab Autofill
-// @description    Tab accepts the URL bar's inline completion, and the URL bar icon shows the target site's favicon while you type.
+// @description    Tab accepts the URL bar's inline completion, except where Zen offers site search, and the URL bar icon shows the target site's favicon while you type.
 // @include        main
 // @ignorecache
-// @version        0.1.0
+// @version        0.2.0
 // ==/UserScript==
 
 // Runs as a Sine mod or under a plain fx-autoconfig loader. Everything lives
@@ -80,6 +80,32 @@
     );
   }
 
+  // True when Zen would use this Tab for site search: its hint in the URL bar
+  // says "Search Reddit · Press Tab". Zen's own check is asked without acting;
+  // the stand-in event carries only what the check reads. Builds without site
+  // search have no such check.
+  function zenSiteSearchTakesTab(event) {
+    const manager = window.gZenUIManager;
+    if (typeof manager?.maybeEnterSiteSearch !== "function") {
+      return false;
+    }
+    try {
+      return !!manager.maybeEnterSiteSearch(
+        {
+          shiftKey: event.shiftKey,
+          ctrlKey: event.ctrlKey,
+          altKey: event.altKey,
+          metaKey: event.metaKey,
+          preventDefault() {},
+        },
+        false
+      );
+    } catch (e) {
+      console.error("[tab-autofill] site search check failed", e);
+      return false;
+    }
+  }
+
   function faviconFor(result) {
     if (!result || !PAGE_RESULT_TYPES.has(result.type)) {
       return null;
@@ -123,7 +149,10 @@
         event.isComposing ||
         event.target !== input ||
         urlbar.view?.isResultMenuOpen?.() ||
-        !hasPendingAutofill(urlbar)
+        !hasPendingAutofill(urlbar) ||
+        // Zen's hint promises site search on Tab, so leave the key to Zen.
+        // Right or End still accepts the completion there.
+        zenSiteSearchTakesTab(event)
       ) {
         return;
       }

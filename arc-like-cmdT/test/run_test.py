@@ -297,6 +297,9 @@ return true;
 # --- Test cases ---------------------------------------------------------------
 
 REDDIT_ICON = "page-icon:https://www.reddit.com/"
+# Zen 1.27.1b offers site search on reddit.com and github.com, where Tab is
+# left to Zen. Tab acceptance is checked on a host outside that list.
+EXAMPLE_ICON = "page-icon:https://example.test/"
 TESTS = []
 
 
@@ -318,31 +321,49 @@ def inline_completion_shows_favicon(m, shots):
 
 @test
 def tab_accepts_completion(m, shots):
-    s = m.run('await typeAndWaitValue("red", "reddit.com/"); press("Tab"); await settle(); return snap();')
+    s = m.run('await typeAndWaitValue("exa", "example.test/"); press("Tab"); await settle(); return snap();')
     shots("2-after-tab", "After Tab: completion accepted, caret at end")
     return [
-        ("value kept", s["value"] == "reddit.com/", s),
-        ("caret at the end, nothing selected", s["sel"] == [11, 11], s),
+        ("value kept", s["value"] == "example.test/", s),
+        ("caret at the end, nothing selected", s["sel"] == [13, 13], s),
         ("completion confirmed as typed text", not s["pendingAutofill"], s),
         ("results stay open on the same row", s["viewOpen"] and s["selectedRow"] == 0, s),
-        ("Enter would open the completed site", (s["result"] or {}).get("url") == "https://www.reddit.com/", s),
-        ("favicon still shown", s["favicon"] and REDDIT_ICON in s["icon"], s),
+        ("Enter would open the completed site", (s["result"] or {}).get("url") == "https://example.test/", s),
+        ("favicon still shown", s["favicon"] and EXAMPLE_ICON in s["icon"], s),
     ]
 
 
 @test
 def keep_typing_after_tab(m, shots):
     s = m.run(
-        'await typeAndWaitValue("red", "reddit.com/"); press("Tab"); await settle();'
-        'type("r/zen"); await waitFor(() => u.value.startsWith("reddit.com/r/zen") && u._resultForCurrentValue, "path");'
+        'await typeAndWaitValue("exa", "example.test/"); press("Tab"); await settle();'
+        'type("g"); await waitFor(() => u.value.startsWith("example.test/g") && u._resultForCurrentValue, "path");'
         'await settle(); const a = snap(); press("Tab"); await settle(); return [a, snap()];'
     )
     a, b = s
-    shots("3-path-accepted", "Typed 'r/zen' after Tab, then Tab again")
+    shots("3-path-accepted", "Typed 'g' after Tab, then Tab again")
     return [
-        ("path completes to the next slash", a["value"] == "reddit.com/r/zen_browser/" and a["sel"] == [16, 25], a),
-        ("second Tab accepts the path completion", b["value"] == "reddit.com/r/zen_browser/" and b["sel"] == [25, 25], b),
-        ("favicon follows the page", b["favicon"] and "reddit.com/r/zen_browser" in b["icon"], b),
+        ("path completes", a["value"] == "example.test/guide" and a["sel"] == [14, 18], a),
+        ("second Tab accepts the path completion", b["value"] == "example.test/guide" and b["sel"] == [18, 18], b),
+        ("favicon follows the page", b["favicon"] and "example.test/guide" in b["icon"], b),
+    ]
+
+
+@test
+def path_after_right_on_searchable_site(m, shots):
+    # On reddit.com/ Tab belongs to Zen's site search, and Right accepts the
+    # completion. Paths are not searchable sites, so Tab accepts them again.
+    s = m.run(
+        'await typeAndWaitValue("red", "reddit.com/"); press("ArrowRight"); await settle(); const a = snap();'
+        'type("r/zen"); await waitFor(() => u.value.startsWith("reddit.com/r/zen") && u._resultForCurrentValue, "path");'
+        'await settle(); const b = snap(); press("Tab"); await settle(); return [a, b, snap()];'
+    )
+    a, b, c = s
+    return [
+        ("Right accepts the site", a["value"] == "reddit.com/" and a["sel"] == [11, 11], a),
+        ("path completes to the next slash", b["value"] == "reddit.com/r/zen_browser/" and b["sel"] == [16, 25], b),
+        ("Tab accepts the path completion", c["value"] == "reddit.com/r/zen_browser/" and c["sel"] == [25, 25], c),
+        ("favicon follows the page", c["favicon"] and "reddit.com/r/zen_browser" in c["icon"], c),
     ]
 
 
@@ -423,14 +444,14 @@ def pref_tab_accepts_off(m, shots):
 def pref_favicon_after_accept(m, shots):
     s = m.run(
         'Services.prefs.setBoolPref("uc.tab-autofill.favicon-after-accept", true);'
-        'try { await typeAndWaitValue("red", "reddit.com/"); const a = snap();'
+        'try { await typeAndWaitValue("exa", "example.test/"); const a = snap();'
         'press("Tab"); await settle(); return [a, snap()]; }'
         'finally { Services.prefs.clearUserPref("uc.tab-autofill.favicon-after-accept"); }'
     )
     a, b = s
     return [
         ("no favicon while the completion is pending", not a["favicon"], a),
-        ("favicon once accepted", b["favicon"] and REDDIT_ICON in b["icon"], b),
+        ("favicon once accepted", b["favicon"] and EXAMPLE_ICON in b["icon"], b),
     ]
 
 
@@ -466,35 +487,38 @@ def unload_restores_everything(m, shots):
 def loads_again_after_unload(m, shots):
     loaded = m.run(LOAD_JS, SCRIPT_URL)
     m.run(LOAD_JS, SCRIPT_URL)  # a second load replaces the first
-    s = m.run('await typeAndWaitValue("red", "reddit.com/"); press("Tab"); await settle(); return snap();')
+    s = m.run('await typeAndWaitValue("exa", "example.test/"); press("Tab"); await settle(); return snap();')
     return [
         ("script loads again", loaded, loaded),
-        ("Tab accepts after loading twice", s["sel"] == [11, 11] and s["selectedRow"] == 0, s),
+        ("Tab accepts after loading twice", s["sel"] == [13, 13] and s["selectedRow"] == 0, s),
     ]
 
 
 @test
-def second_tab_on_searchable_site_follows_zen(m, shots):
-    # Zen can use Tab for site search on reddit.com. Compare with the same
-    # build without the mod, accepting the completion with Right first.
-    def follow_up(key):
+def tab_on_searchable_site_follows_zen(m, shots):
+    # Where Zen's hint says "Search Reddit · Press Tab", the first Tab does
+    # what it does without the mod. Compare in the same browser.
+    def first_tab():
         return m.run(
-            'await typeAndWaitValue("red", "reddit.com/"); press(arguments[0]); await settle();'
-            'const accepted = snap(); press("Tab"); await settle();'
-            'return { accepted, mode: u.searchMode?.zenSiteSearch ?? null, row: u.view.selectedRowIndex, value: u.value };',
-            key,
+            'await typeAndWaitValue("red", "reddit.com/"); const hint = document.getElementById("zen-site-search-hint");'
+            'const offered = !!hint && !hint.hidden; press("Tab"); await settle();'
+            'return { offered, mode: u.searchMode?.zenSiteSearch ?? null, row: u.view.selectedRowIndex,'
+            ' value: u.value, sel: [u.inputField.selectionStart, u.inputField.selectionEnd] };'
         )
 
-    actual = follow_up("Tab")
+    actual = first_tab()
     m.run('window[Symbol.for("arc-like-cmdT")].destroy();')
     try:
-        native = follow_up("ArrowRight")
+        native = first_tab()
     finally:
         m.run(LOAD_JS, SCRIPT_URL)
+    if not native["offered"]:
+        # A Zen build without site search on reddit.com: Tab accepts as anywhere.
+        return [("Tab accepts the site", actual["value"] == "reddit.com/" and actual["sel"] == [11, 11], actual)]
     return [
-        ("first Tab accepts the site", actual["accepted"]["value"] == "reddit.com/" and actual["accepted"]["sel"] == [11, 11], actual),
-        ("second Tab follows Zen on a searchable site",
-         all(actual[k] == native[k] for k in ("mode", "row", "value")), [actual, native]),
+        ("Zen offers Reddit search while the completion is pending", actual["offered"], actual),
+        ("first Tab starts the site search", actual["mode"] is not None and actual["value"] == "", actual),
+        ("same as Zen without the mod", all(actual[k] == native[k] for k in ("mode", "row", "value")), [actual, native]),
     ]
 
 
@@ -615,7 +639,11 @@ def main():
             )
             print(f"{info['app']} (Firefox {info['version']}), profile {profile}")
 
-            icons = {"https://www.reddit.com/": solid_png((255, 69, 0)), "https://github.com/": solid_png((36, 41, 47))}
+            icons = {
+                "https://www.reddit.com/": solid_png((255, 69, 0)),
+                "https://github.com/": solid_png((36, 41, 47)),
+                "https://example.test/": solid_png((46, 90, 168)),
+            }
             seeded = m.run(SEED_JS, icons)
             if seeded["iconErrors"]:
                 print("note: could not set test favicons:", seeded["iconErrors"])

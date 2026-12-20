@@ -4,16 +4,16 @@ When the URL bar completes a site inline, press **Tab** to accept it and keep ty
 
 | You do | URL bar shows |
 |---|---|
-| type `red` | `red[dit.com/]`, with the reddit favicon on the left (`[ ]` is the selected completion) |
-| press Tab | `reddit.com/▏`: the completion is accepted and the caret is at the end |
-| type `r/zen` | `reddit.com/r/zen[_browser/]`: paths complete one segment at a time |
-| press Tab again | `reddit.com/r/zen_browser/▏` |
+| type `doc` | `doc[s.python.org/]`, with the site's favicon on the left (`[ ]` is the selected completion) |
+| press Tab | `docs.python.org/▏`: the completion is accepted and the caret is at the end |
+| type `3/l` | `docs.python.org/3/l[ibrary/]`: paths complete one segment at a time |
+| press Tab again | `docs.python.org/3/library/▏` |
 | type `red panda` | the search glass comes back: Enter will search |
 
 Everything else stays as Zen does it:
 
 - With no pending completion, including just after you accepted one, Tab normally moves through the results.
-- When Zen offers site search, Tab starts that search instead. For example, after accepting `reddit.com/`, another Tab in Zen 1.27.1b starts a Reddit search.
+- Where Zen offers site search, Tab is Zen's. When the URL bar shows `Search Reddit` `Press Tab`, as it does for `red[dit.com/]` in Zen 1.27.1b, Tab starts the Reddit search, the same as without this mod. Zen offers it on the bare domain of a site it can search (GitHub, Hacker News, Reddit, Spotify, Twitch, X, Wikipedia, YouTube and your search engines) and on keywords such as `yt`. To accept the completion there, press Right or End. Paths such as `reddit.com/r/zen[_browser/]` still complete with Tab.
 - Shift+Tab, the arrow keys and Enter are unchanged, and Tab in an empty URL bar still opens Zen's commands.
 - When you pick a result with the arrow keys, the icon shows that result's favicon. Searches keep the glass.
 
@@ -55,7 +55,7 @@ python3 test/run_test.py            # headless
 python3 test/run_test.py --headful  # watch it in a window
 ```
 
-Run it after a Zen update to check that the mod still works. The test uses `example.test` for ordinary result navigation and compares Tab on Reddit with the same browser after unloading the mod.
+Run it after a Zen update to check that the mod still works. The test uses `example.test` for Tab acceptance and ordinary result navigation. On Reddit it checks that the first Tab does what the same browser does after unloading the mod.
 
 ## Self-check
 
@@ -67,7 +67,7 @@ Another mod joins the self-check with a file in `~/Library/Application Support/a
 
 ## How it works
 
-Pressing Right or End already accepts a completion in Zen: collapsing the selection makes the URL bar confirm the completed text as typed. On Tab, the script collapses the selection the same way, and only while an untouched completion is on screen. For the icon, it watches which result the URL bar would open (`setResultForCurrentValue`) and overrides `#identity-icon` with a `page-icon:` URL. Disabling the mod in Sine undoes both.
+Pressing Right or End already accepts a completion in Zen: collapsing the selection makes the URL bar confirm the completed text as typed. On Tab, the script collapses the selection the same way, but only while an untouched completion is on screen and Zen's own check (`maybeEnterSiteSearch`, asked without acting) does not want the key for site search. For the icon, it watches which result the URL bar would open (`setResultForCurrentValue`) and overrides `#identity-icon` with a `page-icon:` URL. Disabling the mod in Sine undoes both.
 
 ## License
 
